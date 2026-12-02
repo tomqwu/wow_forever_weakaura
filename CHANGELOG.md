@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.37 — 2026-12-02 (prerelease)
+
+User (screenshot of the Vertical column in game, 0.14.36): "basic alligning?".
+
+- **Class icon centred on its column and line.** In 0.14.36 the larger class icon sat about 9 px to the right of the icons under it in the Vertical style (and 9 px low against the Minimal line). ForeverAuras lines a row's icons up by their top-left corners, so a larger first icon was off centre. The class icon's box is now as wide as the column (or as tall as the line) and the crest overhangs it evenly.
+- The crest is drawn at the same size as in 0.14.36.
+- Choose **Update Auras** in `/fa` for your class.
+
 ## 0.14.36 — 2026-12-02 (prerelease)
 
 User (screenshot of the Vertical column in game): "class icon is too small".

@@ -10,7 +10,7 @@ sys.path.insert(0,str(ROOT/'scripts'))
 sys.path.insert(0,str(ROOT/'src'))
 from build import generate, class_import, TITLE, UTF8, PRIMARY_Y, VERSION, CORE, CORE_ID, ART_STRATA, owner_of, root_id, SUGGESTIONS
 from catalog import CLASSES, HEALTH_COLOR, PET_HEALTH_COLOR, UNKNOWN_RESOURCE_COLOR, RESOURCE_STYLES
-from build import rgba, SLEEPING_BAG_BUFF, SLEEPING_BAG_ITEM, MEDIA, TRAY_ICON, ROW_SEAL
+from build import rgba, SLEEPING_BAG_BUFF, SLEEPING_BAG_ITEM, MEDIA, TRAY_ICON, ROW_SEAL, ROW_SEAL_PAD
 
 def sections(c):
     """Class sections in draw order; Resources only for a pet or class extra."""
@@ -467,8 +467,20 @@ class PackTests(unittest.TestCase):
             mark=by_id[prefix+' | Tray | Row | Seal']
             self.assertEqual(by_id[prefix+' | Tray | Row']['controlledChildren'][0],mark['id'])
             self.assertEqual((mark['width'],mark['displayIcon'],mark['iconSource'],mark['zoom'],mark['cooldown']),(ROW_SEAL,MEDIA+'crest-'+cls.lower(),0,0.12,False))
-            # 0.14.34: the crest alone, no ring, frame or text.
-            self.assertEqual([s['type'] for s in mark['subRegions'] if s.get('text_visible',True) and s.get('textureVisible',True)],['subbackground'],'Just the icon')
+            # 0.14.34: the crest alone, no ring, frame or text. 0.14.37: the
+            # crest is the texture sub-region, on a clear icon whose box is as
+            # tall (row, line) or as wide (column) as the other icons, because
+            # a Modern Aura Group lines members up by their top-left corners.
+            self.assertEqual([s['type'] for s in mark['subRegions'] if s.get('text_visible',True) and s.get('textureVisible',True)],['subbackground','subtexture'],'Just the crest')
+            for name,box in (('Row',(ROW_SEAL,TRAY_ICON)),('Line',(ROW_SEAL,TRAY_ICON)),('Column',(TRAY_ICON,ROW_SEAL))):
+                seal=by_id[f'{prefix} | Tray | {name} | Seal']
+                art=[s for s in seal['subRegions'] if s['type']=='subtexture'][0]
+                self.assertEqual((seal['width'],seal['height'],seal['color'][3]),box+(0,),name)
+                self.assertEqual(art['textureTexture'],MEDIA+'crest-'+cls.lower())
+                drawn=(seal['width']+2*art['xOffset'],seal['height']+2*art['yOffset'])
+                self.assertEqual(drawn,(ROW_SEAL+2*ROW_SEAL_PAD,)*2,name+': a square crest centred on the box')
+                others={(by_id[i]['width'],by_id[i]['height']) for i in by_id[f'{prefix} | Tray | {name}']['controlledChildren'][1:]}
+                self.assertEqual(others,{(TRAY_ICON,TRAY_ICON)},name)
             self.assertIn(f'Gate("tray","{cls}") and ForeverHUD.RowSeal and ForeverHUD.RowSeal()',mark['triggers'][2]['trigger']['custom'])
             self.assertNotIn(mark['id'],self.eligibility)
             self.assertIn('ForeverHUD.Retracted() and not (ForeverHUD.RowSeal and ForeverHUD.RowSeal())',by_id[prefix+' | Seal | Retracted']['triggers'][2]['trigger']['custom'])
@@ -486,7 +498,9 @@ class PackTests(unittest.TestCase):
                 self.assertEqual(col['controlledChildren'][0],f'{prefix} | Tray | {name} | Seal','The class icon starts the line: a fixed place for its button')
                 for id in col['controlledChildren']:
                     twin,d=by_id[id],by_id[id.replace(mine,' | Tray | Row | ')]
-                    self.assertEqual((twin['parent'],twin['load'],twin['width']),(col['id'],d['load'],d['width']))
+                    # The column's class icon is the row's turned on its side (0.14.37).
+                    turned=name=='Column' and id.endswith(' | Seal')
+                    self.assertEqual((twin['parent'],twin['load'],twin['width']),(col['id'],d['load'],d['height'] if turned else d['width']))
                     self.assertNotEqual(twin['uid'],d['uid'])
                     text,source=json.dumps(twin),json.dumps(d)
                     self.assertNotIn('Gate(\\"tray\\"',text);self.assertIn(f'Gate(\\"{gate}\\"',text)

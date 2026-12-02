@@ -16,7 +16,7 @@ from catalog import (CLASSES, candidates, RANKS, PLANS, SCHOOLS, PREPARATION, EF
     HEATING_UP, FINGERS_OF_FROST, MISSILE_BARRAGE, MAELSTROM_WEAPON,
     HEALTH_COLOR, PET_HEALTH_COLOR, UNKNOWN_RESOURCE_COLOR, RESOURCE_STYLES)
 
-VERSION = "0.14.36"
+VERSION = "0.14.37"
 TITLE = "ForeverHUD"
 MEDIA = "Interface\\AddOns\\ForeverHUD\\Media\\"
 EVENTS = "PLAYER_ENTERING_WORLD PLAYER_REGEN_DISABLED PLAYER_REGEN_ENABLED PLAYER_TARGET_CHANGED UPDATE_SHAPESHIFT_FORM FOREVERHUD_UPDATE FA_OPTIONS_CLOSED"
@@ -280,6 +280,9 @@ ROW_SEAL_ZOOM = 0.12
 # larger than the framed icons beside it, so it reads as the same weight.
 # Same value as E.ROW_SEAL in Core.lua.
 ROW_SEAL = 52
+# The crest texture overhangs the seal's long side by this much, which draws
+# the art (about 88% of the texture) at ROW_SEAL.
+ROW_SEAL_PAD = 3
 # The native aura buttons' dark inner ring, copied on the ordinary tray icon.
 TRAY_RING = 3
 TRAY_RING_COLOR = [0.04, 0.03, 0.06, 1]
@@ -1155,9 +1158,18 @@ def generate():
         mark.update(iconSource=0,displayIcon=MEDIA+'crest-'+cls.lower(),cooldown=False,zoom=ROW_SEAL_ZOOM)
         # 0.14.34 (user: "the class icon should be just icon, no wrapper
         # line"): the crest alone, without the ring, the frame or text.
+        # 0.14.37 (user, screenshot of the column: "basic alligning?"): a
+        # Modern Aura Group lines its members up by their top-left corners
+        # (ForeverAuras SecretAuraFlow GROWTH: start = "TOPLEFT"), so a 52 px
+        # square sat 9 px right of the 34 px icons under it. The seal's box is
+        # now TRAY_ICON across the row or column and ROW_SEAL along it; the
+        # icon texture itself is clear and the crest is a texture sub-region
+        # that overhangs the box evenly, so it stays square and centred.
+        mark.update(height=TRAY_ICON,color=[1,1,1,0])
         for sub in mark['subRegions']:
             if sub.get('type')=='subtext': sub['text_visible']=False
-            if sub.get('type')=='subtexture': sub['textureVisible']=False
+            if sub.get('type')=='subtexture':
+                sub.update(textureTexture=MEDIA+'crest-'+cls.lower(),xOffset=ROW_SEAL_PAD,yOffset=ROW_SEAL_PAD+(ROW_SEAL-TRAY_ICON)//2)
         mark['triggers'][2]['trigger']['custom']=(f'function() return ForeverHUD and ForeverHUD.Gate("tray","{cls}") '
             'and ForeverHUD.RowSeal and ForeverHUD.RowSeal() or false end')
         if c.get('extra')=='shards':
@@ -1257,6 +1269,11 @@ def generate():
                 p.displays.append(twin);p.by_id[twin['id']]=twin
                 if d['id'] in p.eligibility: p.eligibility[twin['id']]=copy.deepcopy(p.eligibility[d['id']])
         twin_group('Column',COLUMN_FLOW,'trayColumn')
+        # The column's seal is the row's turned on its side: narrow, tall.
+        column_seal=p.by_id[tray+' | Column | Seal']
+        column_seal.update(width=TRAY_ICON,height=ROW_SEAL)
+        for sub in column_seal['subRegions']:
+            if sub.get('type')=='subtexture': sub.update(xOffset=ROW_SEAL_PAD+(ROW_SEAL-TRAY_ICON)//2,yOffset=ROW_SEAL_PAD)
         twin_group('Line',LINE_FLOW,'trayLine')
         # 0.9 spell suggestions: a fixed row over Health. Each rule is a
         # native check (power/health curve, Show On Missing, aura active);
