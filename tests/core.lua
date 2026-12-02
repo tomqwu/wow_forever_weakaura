@@ -113,6 +113,22 @@ E.Set('pet',true);E.Profile().frameStyle='Diamonds';E.Set('frameStyle','Bars')
 check(E.Profile().frameStyle=='Bars' and flags.FOREVERHUD_CORE_resources and not flags.FOREVERHUD_CORE_globes
     and not flags.FOREVERHUD_WARLOCK_globes and not flags.FOREVERHUD_WARLOCK_globeArt,'Back to Bars')
 E.Profile().frameStyle='Diamonds';E.InitDB();check(E.Profile().frameStyle=='Bars','An unknown style resets to Bars')
+-- 0.14.30 Minimal style: the plain bars without the painted frame, runes and
+-- effects; half-size seal, 70% tray, a smaller click button. Artwork stays on.
+E.Notify()
+check(flags.FOREVERHUD_WARLOCK_motion and flags.FOREVERHUD_WARLOCK_fx and E.Decor() and E.TrayY()==-61 and E.handle.width==68,
+    'Bars keeps the runes, effects, tray line and 68 px button')
+E.Set('frameStyle','Minimal')
+check(E.Minimal() and not E.Globes() and E.Profile().art and flags.FOREVERHUD_CORE_resources and not flags.FOREVERHUD_CORE_globes
+    and flags.FOREVERHUD_WARLOCK_art and flags.FOREVERHUD_WARLOCK_petBar and not flags.FOREVERHUD_WARLOCK_chassis
+    and not flags.FOREVERHUD_WARLOCK_globeArt and not flags.FOREVERHUD_WARLOCK_motion and not flags.FOREVERHUD_WARLOCK_fx
+    and not flags.FOREVERHUD_WARLOCK_fx_power,'Minimal keeps the bars and seal, and unloads the chassis, runes and effects')
+check(not E.Decor() and not E.Gate('motion','WARLOCK') and not E.Gate('fx','WARLOCK') and E.Gate('art','WARLOCK'),'Minimal gates the runes and effects off, the seal on')
+check(E.SealScale()==0.5 and E.TrayScale()==0.7 and math.abs(E.TrayY()-(13-26.5-4-11.9))<1e-9 and E.handle.width==44 and E.handle.height==44,
+    'Minimal: half-size seal, 24 px tray icons right under it, a 44 px button')
+E.Profile().frameStyle='Minimal';E.InitDB();check(E.Profile().frameStyle=='Minimal','Minimal is a saved style')
+E.Set('frameStyle','Bars')
+check(flags.FOREVERHUD_WARLOCK_chassis and flags.FOREVERHUD_WARLOCK_motion and flags.FOREVERHUD_WARLOCK_fx and E.handle.width==68,'Back to Bars from Minimal')
 E.Notify()
 E.ApplyLayout() -- the Rogue checks above applied that class's layout
 combat=true;E.Set("x",999);E.Set("scale",1.4);E.Set("enabled",false)
@@ -260,7 +276,7 @@ local oldParent=standalone.parent
 InCombatLockdown=function()return true end;E.ApplyLayout()
 check(E.pending and standalone.parent==oldParent,'Standalone ancestry changes defer in combat')
 InCombatLockdown=function()return false end
-check(E.version=='0.3.2' and E.importAPI==2 and E.releaseVersion=='0.14.29','Legacy v0.3.2 bridge and independent class import API remain compatible')
+check(E.version=='0.3.2' and E.importAPI==2 and E.releaseVersion=='0.14.30','Legacy v0.3.2 bridge and independent class import API remain compatible')
 local legacy=assert(loadstring('return function()return ForeverHUD and ForeverHUD.version=="0.3.2" and ForeverHUD.Gate("base","WARLOCK") or false end'))()
 check(legacy()==true,'An existing v0.3.2 class gate still works with the new companion')
 local importing=true

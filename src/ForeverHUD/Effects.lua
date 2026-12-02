@@ -78,7 +78,7 @@ function E.StopFX()
 end
 function E.RefreshFX(reset)
     local p=E.Profile()
-    local active=p and p.enabled and p.fx and p.art and E.state and E.state.world and not E.state.loading
+    local active=p and p.enabled and p.fx and E.Decor() and E.state and E.state.world and not E.state.loading
         and not E.state.hidden and not E.state.Preview() and E.Call(UnitIsDeadOrGhost,'player')==false
     if not active then E.StopFX();return end
     if reset then F.attempts=0 end

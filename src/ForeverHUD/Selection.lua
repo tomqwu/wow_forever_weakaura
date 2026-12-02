@@ -294,6 +294,12 @@ function S.ApplyLayout()
     local was=S.mini
     if not combat then S.mini=S.WantMini() end
     local mini=S.mini==true
+    -- 0.14.30 Minimal style: half-size seals, a 70% tray row right under the
+    -- folded seal and 80% wings; the mini wings and the suggestion row close
+    -- in on the smaller seal (6 px beside it, 4 px above it).
+    local minimal=E.Minimal and E.Minimal() or false
+    local sealScale=minimal and E.MINIMAL.seal or 1
+    local edge=minimal and E.FOLDED_SEAL*sealScale/2+6 or S.MINI_EDGE
     for id,position in pairs(S.positions) do
         local region=api.GetRegion(id)
         -- Ordinary spell displays only, never root ancestry or native aura
@@ -301,14 +307,14 @@ function S.ApplyLayout()
         local y=globes and S.GLOBE_Y-S.PRIMARY_Y or (position.x<0 and lift or 0)
         local x=position.x
         if globes then x=x<0 and x+S.GLOBE_WING_SHIFT or x-S.GLOBE_WING_SHIFT end
-        local size=1
+        -- A scaled frame's offsets are in its own (scaled) units.
+        local size=minimal and E.MINIMAL.icon or 1
         if mini then
-            -- A scaled frame's offsets are in its own (scaled) units.
             size=S.MINI_SCALE
             local sign=position.x<0 and -1 or 1
-            x=sign*(S.MINI_EDGE+S.ICON*size/2+(math.abs(position.x)-S.WING_X)*size)/size
+            x=sign*(edge+S.ICON*size/2+(math.abs(position.x)-S.WING_X)*size)/size
             y=(S.MINI_Y-S.PRIMARY_Y)/size
-        end
+        else x,y=x/size,y/size end
         if region and region.SetOffset then
             if not combat then scale(region,size) end
             region:SetOffset(x,y)
@@ -318,7 +324,22 @@ function S.ApplyLayout()
     local seal=E.DisplayID and E.DisplayID('Seal')
     local sealRegion=seal and api.GetRegion(seal)
     S.sealY=globes and not mini and S.SEAL_GLOBES or S.SEAL_BARS
-    if sealRegion and sealRegion.SetOffset then sealRegion:SetOffset(0,S.sealY) end
+    if sealRegion and sealRegion.SetOffset then scale(sealRegion,sealScale);sealRegion:SetOffset(0,S.sealY/sealScale) end
+    -- The folded seal is an ordinary texture too; only its size changes.
+    local folded=E.DisplayID and E.DisplayID('Seal | Retracted')
+    local foldedRegion=folded and (minimal or S.sealShrunk) and api.GetRegion(folded)
+    if foldedRegion and foldedRegion.SetOffset then
+        scale(foldedRegion,sealScale);foldedRegion:SetOffset(0,S.SEAL_BARS/sealScale);S.sealShrunk=minimal
+    end
+    -- The tray row holds native aura buttons: out of combat only.
+    if not combat and (minimal or S.trayMoved) then
+        local id=E.DisplayID and E.DisplayID('Tray | Row')
+        local row=id and api.GetRegion(id)
+        if row and row.SetOffset then
+            local size=E.TrayScale()
+            scale(row,size);row:SetOffset(0,E.TrayY()/size);S.trayMoved=minimal
+        end
+    end
     -- The suggestion row is touched only to enter or leave the mini layout,
     -- and only out of combat (its children may be native aura buttons).
     if not combat and (mini or S.suggestMoved) then
@@ -328,7 +349,8 @@ function S.ApplyLayout()
             if mini then
                 local size=S.MINI_SUGGEST_SCALE
                 scale(row,size)
-                row:SetOffset(S.MINI_SUGGEST_LEAD/size-S.SUGGEST_HALF,S.MINI_SUGGEST_Y/size)
+                local y=minimal and S.SEAL_BARS+E.FOLDED_SEAL*sealScale/2+4+S.SUGGEST_HALF or S.MINI_SUGGEST_Y
+                row:SetOffset(S.MINI_SUGGEST_LEAD/size-S.SUGGEST_HALF,y/size)
                 S.suggestMoved=true
             else
                 scale(row,1);row:SetOffset(S.SUGGEST_ROW_X,S.SUGGEST_Y);S.suggestMoved=false

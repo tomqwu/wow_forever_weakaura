@@ -5,7 +5,7 @@ ForeverHUD = E
 -- v0.3.2 strings compare this field literally. Preserve that bridge while
 -- allowing class imports to update independently with this compatible helper.
 E.version = "0.3.2"
-E.releaseVersion = "0.14.29"
+E.releaseVersion = "0.14.30"
 E.importAPI = 2
 E.rootID = "ForeverHUD"
 -- Since 0.5.0 displays every class shares live in one Core group; each class
@@ -35,13 +35,35 @@ local defaults = {
     cast=false, pet=true, art=true, motion=true, nameplates=false,
     tray=true, suggest=true, range=true, upkeep=true,
     -- 0.14.6: "Bars" (the sculpted bar chassis) or "Globes" (round health
-    -- and resource globes either side of a band).
+    -- and resource globes either side of a band). 0.14.30: "Minimal" (plain
+    -- bars, small seal and icons, no painted frame).
     frameStyle="Bars",
 }
-E.FRAME_STYLES = {"Bars", "Globes"}
+E.FRAME_STYLES = {"Bars", "Globes", "Minimal"}
 function E.Globes()
     local p = E.Profile()
     return p ~= nil and p.frameStyle == "Globes"
+end
+-- 0.14.30 (user: "can icon smaller? maybe a minimism theme"): the Minimal
+-- style is the Bars layout with the seal at half size, the tray icons at 70%
+-- (34 -> 24 px) and the cooldown wings at 80% (40 -> 32 px), without the
+-- painted chassis, shelves, runes and effects. The companion only scales and
+-- moves displays that already exist; the imports are unchanged.
+E.MINIMAL = {seal=0.5, tray=0.7, icon=0.8, handle=44}
+-- Matches RETRACTED_SEAL, TRAY_ICON and TRAY_ROW1_Y in scripts/build.py.
+E.FOLDED_SEAL, E.TRAY_ICON = 106, 34
+function E.Minimal()
+    local p = E.Profile()
+    return p ~= nil and p.frameStyle == "Minimal"
+end
+function E.SealScale() return E.Minimal() and E.MINIMAL.seal or 1 end
+function E.TrayScale() return E.Minimal() and E.MINIMAL.tray or 1 end
+-- The tray row's centre: 4 px under the folded seal's art.
+function E.TrayY() return 13 - E.FOLDED_SEAL*E.SealScale()/2 - 4 - E.TRAY_ICON*E.TrayScale()/2 end
+-- Painted frame, runes and effects: Artwork on, and not the Minimal style.
+function E.Decor()
+    local p = E.Profile()
+    return p ~= nil and p.art ~= false and p.art ~= nil and p.frameStyle ~= "Minimal"
 end
 -- 0.13.10: weapon enchant reminders are on by default only for the classes
 -- that make their own (Firestone, Shaman imbues, Rogue poisons); anyone can
@@ -170,7 +192,7 @@ local function fill(profile)
     end
     if profile.cooldownLayout~='Forever' and profile.cooldownLayout~='Class plan' then profile.cooldownLayout='Forever' end
     if profile.swingMode~='Auto' and profile.swingMode~='Single' and profile.swingMode~='Dual' then profile.swingMode='Auto' end
-    if profile.frameStyle~='Bars' and profile.frameStyle~='Globes' then profile.frameStyle='Bars' end
+    if profile.frameStyle~='Bars' and profile.frameStyle~='Globes' and profile.frameStyle~='Minimal' then profile.frameStyle='Bars' end
 end
 function E.InitDB()
     if type(ForeverHUDDB) ~= "table" then ForeverHUDDB = {} end
@@ -257,8 +279,8 @@ function E.Gate(module, class)
     -- 0.8 retracted mode: while folded only the seal and its tray remain.
     if module == "tray" then return E.Retracted() end
     if E.Retracted() and not mini and (module == "buffs" or module == "maintenance" or module == "trackedBars" or module == "suggest") then return false end
-    if module == "motion" and not p.art then return false end
-    if module == "fx" and (not p.art or (E.state and (not E.state.world or E.state.loading or E.state.hidden or preview
+    if module == "motion" and not E.Decor() then return false end
+    if module == "fx" and (not E.Decor() or (E.state and (not E.state.world or E.state.loading or E.state.hidden or preview
         or E.Call(UnitIsDeadOrGhost,"player")~=false))) then return false end
     if E.state and (module=="primary" or module=="resources" or module=="pet") and not E.state.Visible() and not mini then return false end
     if module == "utility" and p.hoverUtility and not preview then
@@ -281,15 +303,16 @@ function E.Notify()
             api.SetLoadFlag("FOREVERHUD_"..class.."_base", enabled)
             for _, module in ipairs(E.modules) do
                 local on = enabled and p[module[1]] ~= false
-                if module[1] == "motion" then on = on and p.art end
-                if module[1] == "fx" then on = on and p.art end
+                -- 0.14.30: the Minimal style drops the runes and effects too.
+                if module[1] == "motion" then on = on and E.Decor() end
+                if module[1] == "fx" then on = on and E.Decor() end
                 api.SetLoadFlag("FOREVERHUD_"..class.."_"..module[1], on)
             end
-            api.SetLoadFlag('FOREVERHUD_'..class..'_fx_power',enabled and p.fx and p.art and p.resources or false)
+            api.SetLoadFlag('FOREVERHUD_'..class..'_fx_power',enabled and p.fx and E.Decor() and p.resources or false)
             -- 0.14.6 frame style: the bar chassis, shelves and long pet bar
             -- belong to Bars; the short pet bar under the Health globe to Globes.
             local globes = enabled and p.frameStyle == "Globes"
-            api.SetLoadFlag('FOREVERHUD_'..class..'_chassis', enabled and p.art ~= false and not globes or false)
+            api.SetLoadFlag('FOREVERHUD_'..class..'_chassis', enabled and E.Decor() and not globes or false)
             api.SetLoadFlag('FOREVERHUD_'..class..'_petBar', enabled and p.pet ~= false and not globes or false)
             api.SetLoadFlag('FOREVERHUD_'..class..'_petGlobe', globes and p.pet ~= false or false)
             -- The band behind the seal and the danger halo behind the Health globe.
@@ -344,12 +367,15 @@ function E.PlaceHandle()
     handle:ClearAllPoints()
     -- A scaled button's anchor offsets are in its own units.
     handle:SetPoint("CENTER", UIParent, "CENTER", p.x/p.scale, p.y/p.scale+E.HandleY())
+    -- 0.14.30: a smaller button on the Minimal style's half-size seal.
+    local side = E.Minimal() and E.MINIMAL.handle or 68
+    handle:SetSize(side, side)
     -- 0.14.26: the target distance rides on the lower part of the seal that
     -- shows (an ordinary text display, so moving it in combat is allowed).
     local api = E.API()
     local id = api and api.GetRegion and E.DisplayID and E.DisplayID("Target distance")
     local region = id and api.GetRegion(id)
-    if region and region.SetOffset then region:SetOffset(0, E.HandleY() - E.RANGE_DROP) end
+    if region and region.SetOffset then region:SetOffset(0, E.HandleY() - E.RANGE_DROP*E.SealScale()) end
 end
 -- Matches RANGE_DROP in scripts/build.py.
 E.RANGE_DROP = 31
@@ -714,8 +740,11 @@ function E.RefreshInstallCue(recheck)
         local x = (inRow or not has(classID) or p.tray == false) and 0 or E.INSTALL_CUE.side
         cueRing:SetShown(not inRow); cueArt:SetShown(not inRow); cueFrame:SetShown(not inRow)
         cue:SetSize(inRow and E.INSTALL_CUE.strip or E.INSTALL_CUE.size, E.INSTALL_CUE.size)
-        cue:SetScale(p.scale); cue:ClearAllPoints()
-        cue:SetPoint("CENTER", UIParent, "CENTER", p.x/p.scale + x, p.y/p.scale + E.INSTALL_CUE.y)
+        -- 0.14.30: the tray row is smaller and higher in the Minimal style.
+        local tray = E.TrayScale()
+        local size = p.scale*tray
+        cue:SetScale(size); cue:ClearAllPoints()
+        cue:SetPoint("CENTER", UIParent, "CENTER", p.x/size + x, p.y/size + E.TrayY()/tray)
         E.installCueInRow = inRow == true
     end
     cue:SetShown(show == true)

@@ -1,6 +1,18 @@
-# Validation for 0.14.29
+# Validation for 0.14.30
 
 Sections below 0.4.0 describe releases made under the Eclipse name and keep the names those releases used.
+
+## 0.14.30 (prerelease) — Minimal frame style
+
+- **Request (screenshot of the folded Warlock seal with two tray icons):** "can icon smaller? maybe a minimism theme, so now you have 3 total theme".
+- **Change:** `frameStyle` accepts a third value, `Minimal`. It is the Bars layout, changed only by the companion:
+  - `E.Notify` leaves the `chassis`, `motion` and `fx` / `fx_power` load flags off (`E.Decor()`), so the painted frame, shelves, runes and effects unload. The seal (`art`) stays.
+  - `S.ApplyLayout` sets the region scale of `Seal` and `Seal | Retracted` to 0.5 (centre still y=13), of `Tray | Row` to 0.7 at y=-29.4 (4 px under the 53 px seal; out of combat only, because it holds native aura buttons), and of the cooldown wings to 0.8 at their Bars positions. With Stay folded, the 60% wings sit 6 px beside the small seal and the suggestion row 4 px above it.
+  - The click button is 44 px (68 otherwise), the target distance sits 15.5 px under the seal centre, and the companion's install cue follows the smaller tray row.
+  - The Display page button steps through `E.FRAME_STYLES`; `/fhud style minimal` (also `mini`, `min`) sets it. Leaving Minimal restores every scale and offset.
+- **Imports:** no display changed. The rebuilt imports differ only in their build number.
+- **Tests:** `tests/core.lua` (flags, gates, tray line, button size, saved value), `tests/selection.lua` (seal, tray, wing and suggestion positions; the tray row is untouched in combat; Bars restores), `tests/options.lua` (button cycle, slash command, zhCN label), `tests/state.lua` (target distance). These run against a mock client.
+- **Not yet checked in game:** the Minimal style has not been seen in the client. Open points are how the plain bars look without the frame, whether the 11 px distance text reads well on the 52 px seal, and whether ForeverAuras keeps the region scales after it rebuilds a display.
 
 ## 0.14.29 (prerelease) — right-click menus in the addon button tray
 
