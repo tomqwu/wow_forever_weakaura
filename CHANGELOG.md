@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.32 — 2026-12-01 (prerelease)
+
+User screenshot of the Frame style list: the arrow drew as an empty box and the choices as three red buttons.
+
+- **Frame style drop-down:** the arrow is now a proper down arrow, and the open list is a flat list with a hover highlight and a check mark on the current style.
+- Companion addon only; no aura update is needed beyond 0.14.31's.
+
 ## 0.14.31 — 2026-12-01 (prerelease)
 
 User: "sleeping bag not here?", "minimulism one icon can be smaller like similar size of buffs, maybe on the left side follows by the missing buffs on the right" and "theme should be drop down with list of themes".

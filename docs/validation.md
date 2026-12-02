@@ -1,6 +1,13 @@
-# Validation for 0.14.31
+# Validation for 0.14.32
 
 Sections below 0.4.0 describe releases made under the Eclipse name and keep the names those releases used.
+
+## 0.14.32 (prerelease) — Frame style drop-down look
+
+- **Game evidence (2026-12-01, user screenshot of 0.14.31):** the drop-down opens and lists Bars, Globes and Minimal with the current one marked. The "▼" in the button text drew as an empty box (the game font has no such glyph), and the rows were full red panel buttons.
+- **Change:** the arrow is the game texture `Interface\Buttons\Arrow-Down-Up` on the button's right edge. The rows are plain buttons with a hover highlight, a left-aligned label and the `UI-CheckBox-Check` texture on the current style; no symbol is put in any text. Companion only.
+- **Tests:** `tests/options.lua` (texture arrow, no glyph in the text, check mark follows the style). Mock client only.
+- **Not yet checked in game:** the new look.
 
 ## 0.14.31 (prerelease) — sleeping bag reminder, one-row Minimal, style drop-down
 

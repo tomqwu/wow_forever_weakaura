@@ -27,10 +27,12 @@ function E.RefreshOptions()
         ..(p.school=='Auto' and E.selection and (' ('..E.L(E.selection.mode or 'Leveling')..')') or ''))
     panel.castChoice:SetText(E.L('Cast bar display')..': '..E.L(castLabels[p.castBarMode]))
     panel.cooldown:SetText(E.L('Cooldown layout')..': '..E.L(p.cooldownLayout))
-    panel.frameStyle:SetText(E.L('Frame style')..': '..E.L(p.frameStyle)..'  ▼')
-    -- The open list marks the current style.
+    panel.frameStyle:SetText(E.L('Frame style')..': '..E.L(p.frameStyle))
+    -- The open list marks the current style with a check and a brighter name.
     for style, option in pairs(panel.frameStyleOptions or {}) do
-        option:SetText((style == p.frameStyle and '• ' or '')..E.L(style))
+        local current = style == p.frameStyle
+        option.label:SetText(E.L(style)); option.check:SetShown(current)
+        if current then option.label:SetTextColor(1, 0.82, 0) else option.label:SetTextColor(0.88, 0.86, 0.94) end
     end
     panel.language:SetText('Language / 语言: '..(languageNames[ForeverHUDDB.language] or E.L('Auto')))
     panel.swing:SetText(E.L('Swing mode')..': '..E.L(p.swingMode))
@@ -196,9 +198,21 @@ local function build()
     list:SetBackdropColor(0.06, 0.04, 0.1, 0.96); list:SetBackdropBorderColor(0.36, 0.26, 0.52, 1)
     list:Hide()
     p.frameStyleList, p.frameStyleOptions = list, {}
+    -- 0.14.32 (user screenshot: the arrow drew as an empty box and the list
+    -- as three red buttons): flat rows with a hover highlight and a check
+    -- mark on the current style, and the arrow is a game texture, because
+    -- the game font has no arrow glyph.
     for index, style in ipairs(E.FRAME_STYLES) do
-        local option = CreateFrame("Button", nil, list, "UIPanelButtonTemplate")
+        local option = CreateFrame("Button", nil, list)
         option:SetSize(232, 24); option:SetPoint("TOPLEFT", 4, -4 - (index - 1) * 26)
+        local hover = option:CreateTexture(nil, "HIGHLIGHT")
+        hover:SetAllPoints(); hover:SetColorTexture(0.55, 0.4, 0.85, 0.3)
+        option.check = option:CreateTexture(nil, "ARTWORK")
+        option.check:SetSize(18, 18); option.check:SetPoint("LEFT", 4, 0)
+        option.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+        option.label = option:CreateFontString(nil, "OVERLAY")
+        option.label:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", 12, "")
+        option.label:SetPoint("LEFT", 28, 0); option.label:SetJustifyH("LEFT")
         option:SetScript("OnClick", function()
             list:Hide(); E.Set('frameStyle', style); E.RefreshOptions()
         end)
@@ -207,6 +221,9 @@ local function build()
     p.frameStyle = wide(p.sections.Display, CX, below - 36, 240, nil, function()
         list:SetShown(not list:IsShown())
     end)
+    p.frameStyle.arrow = p.frameStyle:CreateTexture(nil, "OVERLAY")
+    p.frameStyle.arrow:SetSize(14, 14); p.frameStyle.arrow:SetPoint("RIGHT", -10, -1)
+    p.frameStyle.arrow:SetTexture("Interface\\Buttons\\Arrow-Down-Up")
     group(p.sections.Reminders, "Reminders and alerts", -150)
     grid(p.sections.Reminders, reminders, -176)
     -- Combat.
