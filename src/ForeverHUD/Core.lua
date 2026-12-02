@@ -5,7 +5,7 @@ ForeverHUD = E
 -- v0.3.2 strings compare this field literally. Preserve that bridge while
 -- allowing class imports to update independently with this compatible helper.
 E.version = "0.3.2"
-E.releaseVersion = "0.14.35"
+E.releaseVersion = "0.14.36"
 E.importAPI = 2
 E.rootID = "ForeverHUD"
 -- Since 0.5.0 displays every class shares live in one Core group; each class
@@ -56,6 +56,8 @@ end
 E.MINIMAL = {seal=0.5, tray=1, icon=1, handle=44}
 -- Matches RETRACTED_SEAL, TRAY_ICON and TRAY_ROW1_Y in scripts/build.py.
 E.FOLDED_SEAL, E.TRAY_ICON = 106, 34
+-- 0.14.36: the class icon in the row (ROW_SEAL in scripts/build.py).
+E.ROW_SEAL = 52
 -- 0.14.34 (user: "should be vertical theme too"): the Vertical style is the
 -- Minimal style with the folded icons in a column, the class icon on top.
 function E.Minimal()
@@ -450,7 +452,7 @@ function E.PlaceHandle()
     -- anchor, so the button stays here, at that icon's size.
     local rowSeal = E.Retracted() and E.HasRowSeal()
     local side = E.Minimal() and E.MINIMAL.handle or 68
-    if rowSeal and E.TrayVariant() then side = E.TRAY_ICON end
+    if rowSeal and E.TrayVariant() then side = E.ROW_SEAL end
     handle:SetSize(side, side)
     local api = E.API()
     -- 0.14.26: the target distance rides on the lower part of the seal that
@@ -459,7 +461,7 @@ function E.PlaceHandle()
     local region = id and api.GetRegion(id)
     local drop = E.HandleY() - E.RANGE_DROP*E.SealScale()
     -- With the seal in the row, the distance sits just above the row.
-    if rowSeal then drop = 13 + E.TRAY_ICON*E.TrayScale()/2 + 10 end
+    if rowSeal then drop = 13 + E.ROW_SEAL*E.TrayScale()/2 + 10 end
     if region and region.SetOffset then region:SetOffset(0, drop) end
 end
 -- Matches RANGE_DROP in scripts/build.py.
@@ -834,7 +836,7 @@ function E.RefreshInstallCue(recheck)
         cue:SetScale(size); cue:ClearAllPoints()
         cue:SetPoint("CENTER", UIParent, "CENTER", p.x/size + x, p.y/size + E.TrayY()/tray)
         if variant then
-            local c, half, gap = E.INSTALL_CUE, E.TRAY_ICON/2, 4
+            local c, half, gap = E.INSTALL_CUE, E.ROW_SEAL/2, 4
             cue:ClearAllPoints()
             if variant == "Column" then
                 cue:SetSize(c.size, c.strip)

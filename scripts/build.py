@@ -16,7 +16,7 @@ from catalog import (CLASSES, candidates, RANKS, PLANS, SCHOOLS, PREPARATION, EF
     HEATING_UP, FINGERS_OF_FROST, MISSILE_BARRAGE, MAELSTROM_WEAPON,
     HEALTH_COLOR, PET_HEALTH_COLOR, UNKNOWN_RESOURCE_COLOR, RESOURCE_STYLES)
 
-VERSION = "0.14.35"
+VERSION = "0.14.36"
 TITLE = "ForeverHUD"
 MEDIA = "Interface\\AddOns\\ForeverHUD\\Media\\"
 EVENTS = "PLAYER_ENTERING_WORLD PLAYER_REGEN_DISABLED PLAYER_REGEN_ENABLED PLAYER_TARGET_CHANGED UPDATE_SHAPESHIFT_FORM FOREVERHUD_UPDATE FA_OPTIONS_CLOSED"
@@ -276,6 +276,10 @@ TRAY_ICON = 34
 SLEEPING_BAG_BUFF = 429959
 SLEEPING_BAG_ITEM = 211527
 ROW_SEAL_ZOOM = 0.12
+# 0.14.36 (user: "class icon is too small"): the unframed crest is drawn
+# larger than the framed icons beside it, so it reads as the same weight.
+# Same value as E.ROW_SEAL in Core.lua.
+ROW_SEAL = 52
 # The native aura buttons' dark inner ring, copied on the ordinary tray icon.
 TRAY_RING = 3
 TRAY_RING_COLOR = [0.04, 0.03, 0.06, 1]
@@ -1144,7 +1148,7 @@ def generate():
         # as the others, and the large folded seal gives way (RowSeal()).
         # An ordinary icon like the shard counter; the companion puts its
         # click button on it.
-        mark=icon(p,row+' | Seal',row,cls,'tray',p.always(),TRAY_ICON)
+        mark=icon(p,row+' | Seal',row,cls,'tray',p.always(),ROW_SEAL)
         # 0.14.33 (user: "just the class icon is spell size"): dressed like the
         # other tray icons (ring and frame), and zoomed past the crest art's
         # transparent margin (about 6% a side), so it fills the same square.
