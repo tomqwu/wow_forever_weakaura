@@ -180,11 +180,15 @@ local function build()
     end
     group(p.sections.Display, "HUD modules", -150)
     local below = grid(p.sections.Display, display, -176)
-    -- 0.14.6: the frame style, Bars or Globes, per class.
+    -- 0.14.6: the frame style, per class; the button steps through
+    -- E.FRAME_STYLES (0.14.30: Bars, Globes, Minimal).
     group(p.sections.Display, "Frame style", below - 8)
     p.frameStyle = wide(p.sections.Display, CX, below - 36, 240, nil, function()
-        local current = E.Profile().frameStyle
-        E.Set('frameStyle', current == 'Globes' and 'Bars' or 'Globes'); E.RefreshOptions()
+        local current, nextStyle = E.Profile().frameStyle, E.FRAME_STYLES[1]
+        for index, style in ipairs(E.FRAME_STYLES) do
+            if style == current then nextStyle = E.FRAME_STYLES[index % #E.FRAME_STYLES + 1] end
+        end
+        E.Set('frameStyle', nextStyle); E.RefreshOptions()
     end)
     group(p.sections.Reminders, "Reminders and alerts", -150)
     grid(p.sections.Reminders, reminders, -176)
@@ -551,8 +555,8 @@ SlashCmdList.FOREVERHUD = function(message)
     local minimapKey,minimapValue=(message or ''):lower():match('^%s*(%a+)%s+(%a+)%s*$')
     minimapKey=({minimap='show',buttons='group'})[minimapKey or '']
     minimapValue=({on=true,off=false})[minimapValue or '']
-    -- 0.14.6: /fhud style bars|globes picks the frame style.
-    local style=({bars='Bars',globes='Globes',globe='Globes'})[((message or ''):lower():match('^%s*style%s+(%a+)%s*$')) or '']
+    -- 0.14.6: /fhud style bars|globes|minimal picks the frame style.
+    local style=({bars='Bars',globes='Globes',globe='Globes',minimal='Minimal',mini='Minimal',min='Minimal'})[((message or ''):lower():match('^%s*style%s+(%a+)%s*$')) or '']
     if style then
         E.Set('frameStyle',style); E.RefreshOptions()
         print('ForeverHUD: '..E.L('Frame style')..': '..E.L(style))

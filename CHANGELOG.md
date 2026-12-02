@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.30 — 2026-12-01 (prerelease)
+
+User (screenshot of the folded seal and tray): "can icon smaller? maybe a minimism theme, so now you have 3 total theme".
+
+- **New frame style: Minimal.** The third style, beside Bars and Globes. Choose it with **Settings → Display → Frame style** (the button steps Bars → Globes → Minimal) or `/fhud style minimal`.
+- **Smaller icons:** the class seal is half size (106 → 53 px folded), the tray icons under it are 24 px (were 34) and sit right under the small seal, and the cooldown icons are 32 px (were 40).
+- **Plain frame:** the Bars layout without the painted bar frame, shelf lines, runes and effects. Health and resource bars, rows and reminders are unchanged.
+- Bars and Globes look the same as before. Companion addon only; no aura update is needed.
+
 ## 0.14.29 — 2026-11-27 (prerelease)
 
 User: "right click in mini map addon (other) will not work, basically it disappear again instead of showing addon right click option".

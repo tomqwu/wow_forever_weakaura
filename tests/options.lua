@@ -24,7 +24,10 @@ E.panel.cooldown.scripts.OnClick();check(E.Profile().cooldownLayout=='Class plan
 -- 0.14.6: the Display page's frame style button flips Bars and Globes; /fhud style sets it.
 check(E.panel.frameStyle.text:find('条形',1,true),'Frame style shows the localized current style')
 E.panel.frameStyle.scripts.OnClick();check(E.Profile().frameStyle=='Globes' and E.panel.frameStyle.text:find('球形',1,true),'Frame style button switches to Globes')
+-- 0.14.30: a third style, Minimal.
+E.panel.frameStyle.scripts.OnClick();check(E.Profile().frameStyle=='Minimal' and E.panel.frameStyle.text:find('极简',1,true),'then to Minimal')
 E.panel.frameStyle.scripts.OnClick();check(E.Profile().frameStyle=='Bars','and back to Bars')
+SlashCmdList.FOREVERHUD('style minimal');check(E.Profile().frameStyle=='Minimal','/fhud style minimal')
 SlashCmdList.FOREVERHUD('style globes');check(E.Profile().frameStyle=='Globes','/fhud style globes')
 SlashCmdList.FOREVERHUD('style bars');check(E.Profile().frameStyle=='Bars','/fhud style bars')
 E.Set('castBarMode','Default');E.panel.castChoice.scripts.OnClick()
