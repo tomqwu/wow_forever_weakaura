@@ -1,6 +1,14 @@
-# Validation for 0.14.32
+# Validation for 0.14.33
 
 Sections below 0.4.0 describe releases made under the Eclipse name and keep the names those releases used.
+
+## 0.14.33 (prerelease) — Minimal at normal sizes
+
+- **Game evidence (2026-12-01, user screenshot of 0.14.31/0.14.32, Minimal, folded):** the row seal is first in the tray row, followed by the shard count and two more icons, so ForeverAuras does chain the ordinary seal icon first. The seal drew far smaller than its neighbours. The user: "overall too small, normal size like other bar, just the class icon is spell size is fine".
+- **Cause of the small seal:** it had no frame (the other icons' frame extends 3 px past their 34 px square) and the crest art has a transparent margin of about 6% a side (measured: 8 to 17 px of 256).
+- **Change:** `E.MINIMAL.tray` and `.icon` are 1, so the tray row (34 px) and cooldown wings (40 px) are the normal size; the expanded seal stays at half size. The row seal gets `tray_look` (ring and frame) and `zoom=0.12` to crop the margin.
+- **Tests:** `tests/core.lua`, `tests/selection.lua`, `tests/state.lua` (sizes and positions), `tests/test_pack.py` (row seal zoom and dress). Mock client only.
+- **Not yet checked in game:** the new sizes and the framed seal.
 
 ## 0.14.32 (prerelease) — Frame style drop-down look
 

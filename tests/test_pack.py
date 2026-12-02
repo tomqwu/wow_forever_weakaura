@@ -462,8 +462,10 @@ class PackTests(unittest.TestCase):
             prefix=f"ForeverHUD | {c['name']}"
             mark=by_id[prefix+' | Tray | Row | Seal']
             self.assertEqual(by_id[prefix+' | Tray | Row']['controlledChildren'][0],mark['id'])
-            self.assertEqual((mark['width'],mark['displayIcon'],mark['iconSource'],mark['zoom'],mark['cooldown']),(TRAY_ICON,MEDIA+'crest-'+cls.lower(),0,0,False))
-            self.assertEqual([s['type'] for s in mark['subRegions']],['subbackground'],'A bare emblem: no frame, no text')
+            self.assertEqual((mark['width'],mark['displayIcon'],mark['iconSource'],mark['zoom'],mark['cooldown']),(TRAY_ICON,MEDIA+'crest-'+cls.lower(),0,0.12,False))
+            # 0.14.33: framed like the other tray icons, with no text.
+            self.assertEqual([s['type'] for s in mark['subRegions'] if s.get('text_visible',True)],['subbackground','subborder','subtexture'],'Ring and frame, no text')
+            self.assertEqual([s['type'] for s in mark['subRegions']],[s['type'] for s in by_id[prefix+' | Tray | Row | Install']['subRegions'] if s['type']!='subglow'],'Dressed like the install cue')
             self.assertIn(f'Gate("tray","{cls}") and ForeverHUD.RowSeal and ForeverHUD.RowSeal()',mark['triggers'][2]['trigger']['custom'])
             self.assertNotIn(mark['id'],self.eligibility)
             self.assertIn('ForeverHUD.Retracted() and not (ForeverHUD.RowSeal and ForeverHUD.RowSeal())',by_id[prefix+' | Seal | Retracted']['triggers'][2]['trigger']['custom'])

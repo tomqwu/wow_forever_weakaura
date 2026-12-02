@@ -189,7 +189,7 @@ do
     ForeverAuras.GetData=function(id)return id:find(' | Tray | Row | Seal',1,true) and {id=id} or nil end
     E.PlaceHandle()
     check(E.HasRowSeal() and E.handle.point[1]=='BOTTOMRIGHT' and E.handle.point[2]==root,'Minimal: the button covers the row seal')
-    check(math.abs(root.y-(13+34*0.7/2+10))<1e-9,'Minimal: the target distance sits above the row')
+    check(math.abs(root.y-(13+34/2+10))<1e-9,'Minimal: the target distance sits above the row')
     E.Hover(true);check(not E.peeking and not S.open,'Minimal row seal: no hover ghost')
     E.Hover(false)
     ForeverAuras.GetData=function()return nil end
