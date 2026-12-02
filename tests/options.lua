@@ -35,6 +35,8 @@ do
     E.panel.frameStyle.scripts.OnClick();options.Bars.scripts.OnClick();check(E.Profile().frameStyle=='Bars','and back to Bars')
 end
 SlashCmdList.FOREVERHUD('style minimal');check(E.Profile().frameStyle=='Minimal','/fhud style minimal')
+SlashCmdList.FOREVERHUD('style vertical');check(E.Profile().frameStyle=='Vertical' and E.L('Vertical')~=nil,'/fhud style vertical')
+SlashCmdList.FOREVERHUD('style minimal')
 SlashCmdList.FOREVERHUD('style globes');check(E.Profile().frameStyle=='Globes','/fhud style globes')
 SlashCmdList.FOREVERHUD('style bars');check(E.Profile().frameStyle=='Bars','/fhud style bars')
 E.Set('castBarMode','Default');E.panel.castChoice.scripts.OnClick()

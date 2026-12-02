@@ -142,6 +142,10 @@ check(not E.Decor() and not E.Gate('motion','WARLOCK') and not E.Gate('fx','WARL
 check(E.SealScale()==0.5 and E.TrayScale()==1 and math.abs(E.TrayY()-(13-26.5-4-17))<1e-9 and E.handle.width==44 and E.handle.height==44,
     'Minimal: half-size seal, normal 34 px tray icons right under it (0.14.33), a 44 px button')
 E.Profile().frameStyle='Minimal';E.InitDB();check(E.Profile().frameStyle=='Minimal','Minimal is a saved style')
+E.Set('frameStyle','Vertical')
+check(E.Minimal() and E.Vertical() and not E.Decor() and not flags.FOREVERHUD_WARLOCK_chassis and #E.FRAME_STYLES==4,'Vertical is the Minimal look')
+E.InitDB();check(E.Profile().frameStyle=='Vertical','Vertical is a saved style')
+E.Set('frameStyle','Minimal')
 E.Set('frameStyle','Bars')
 check(flags.FOREVERHUD_WARLOCK_chassis and flags.FOREVERHUD_WARLOCK_motion and flags.FOREVERHUD_WARLOCK_fx and E.handle.width==68,'Back to Bars from Minimal')
 E.Notify()
@@ -291,7 +295,7 @@ local oldParent=standalone.parent
 InCombatLockdown=function()return true end;E.ApplyLayout()
 check(E.pending and standalone.parent==oldParent,'Standalone ancestry changes defer in combat')
 InCombatLockdown=function()return false end
-check(E.version=='0.3.2' and E.importAPI==2 and E.releaseVersion=='0.14.33','Legacy v0.3.2 bridge and independent class import API remain compatible')
+check(E.version=='0.3.2' and E.importAPI==2 and E.releaseVersion=='0.14.34','Legacy v0.3.2 bridge and independent class import API remain compatible')
 local legacy=assert(loadstring('return function()return ForeverHUD and ForeverHUD.version=="0.3.2" and ForeverHUD.Gate("base","WARLOCK") or false end'))()
 check(legacy()==true,'An existing v0.3.2 class gate still works with the new companion')
 local importing=true
