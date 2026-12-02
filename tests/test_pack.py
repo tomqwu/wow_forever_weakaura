@@ -10,7 +10,7 @@ sys.path.insert(0,str(ROOT/'scripts'))
 sys.path.insert(0,str(ROOT/'src'))
 from build import generate, class_import, TITLE, UTF8, PRIMARY_Y, VERSION, CORE, CORE_ID, ART_STRATA, owner_of, root_id, SUGGESTIONS
 from catalog import CLASSES, HEALTH_COLOR, PET_HEALTH_COLOR, UNKNOWN_RESOURCE_COLOR, RESOURCE_STYLES
-from build import rgba, SLEEPING_BAG_BUFF, SLEEPING_BAG_ITEM, MEDIA, TRAY_ICON
+from build import rgba, SLEEPING_BAG_BUFF, SLEEPING_BAG_ITEM, MEDIA, TRAY_ICON, ROW_SEAL
 
 def sections(c):
     """Class sections in draw order; Resources only for a pet or class extra."""
@@ -442,7 +442,9 @@ class PackTests(unittest.TestCase):
             self.assertEqual(big['width'],106)
             self.assertEqual(row['yOffset'],-61)
             self.assertIn(f"E.INSTALL_CUE = {{size=34, y={row['yOffset']},",(ROOT/'src/ForeverHUD/Core.lua').read_text(**UTF8))
-            icon_size=by_id[row['controlledChildren'][0]]['width']
+            # The second child: the first is the larger class icon (0.14.36),
+            # hidden while the large seal shows.
+            icon_size=by_id[row['controlledChildren'][1]]['width']
             self.assertEqual(big['yOffset']-big['height']//2-(row['yOffset']+icon_size//2),4)
             self.assertEqual(by_id[prefix+' | Tray']['controlledChildren'],[row['id'],prefix+' | Tray | Column',prefix+' | Tray | Line'],'Everything in the tray sits in the row, or in its column or line copy')
             # 0.13.5: the install cue is the row's last icon, on the same
@@ -454,8 +456,8 @@ class PackTests(unittest.TestCase):
             self.assertIn(f'Gate("tray","{cls}")',cue['triggers'][2]['trigger']['custom'])
             self.assertEqual([s['glowType'] for s in cue['subRegions'] if s['type']=='subglow'],['Pixel'])
             self.assertNotIn(cue['id'],self.eligibility,'The cue is not tied to a learned spell')
-            sizes={by_id[id]['width'] for id in row['controlledChildren']}
-            self.assertEqual(len(sizes),1,'Same icon size across the row')
+            sizes={by_id[id]['width'] for id in row['controlledChildren'][1:]}
+            self.assertEqual(sizes,{TRAY_ICON},'Same icon size across the row, after the larger class icon')
         shards=by_id['ForeverHUD | Warlock | Tray | Row | Soul Shards']
         self.assertEqual(by_id['ForeverHUD | Warlock | Tray | Row']['controlledChildren'][:2],['ForeverHUD | Warlock | Tray | Row | Seal',shards['id']],'The row seal, then the counter, lead the row')
         # 0.14.31: the Minimal style's seal is the row's first icon, the same
@@ -464,7 +466,7 @@ class PackTests(unittest.TestCase):
             prefix=f"ForeverHUD | {c['name']}"
             mark=by_id[prefix+' | Tray | Row | Seal']
             self.assertEqual(by_id[prefix+' | Tray | Row']['controlledChildren'][0],mark['id'])
-            self.assertEqual((mark['width'],mark['displayIcon'],mark['iconSource'],mark['zoom'],mark['cooldown']),(TRAY_ICON,MEDIA+'crest-'+cls.lower(),0,0.12,False))
+            self.assertEqual((mark['width'],mark['displayIcon'],mark['iconSource'],mark['zoom'],mark['cooldown']),(ROW_SEAL,MEDIA+'crest-'+cls.lower(),0,0.12,False))
             # 0.14.34: the crest alone, no ring, frame or text.
             self.assertEqual([s['type'] for s in mark['subRegions'] if s.get('text_visible',True) and s.get('textureVisible',True)],['subbackground'],'Just the icon')
             self.assertIn(f'Gate("tray","{cls}") and ForeverHUD.RowSeal and ForeverHUD.RowSeal()',mark['triggers'][2]['trigger']['custom'])

@@ -111,7 +111,7 @@ do
         check(not E.HasRowSeal() and not E.RowSeal(),'Bars has no row seal')
         E.Profile().frameStyle='Minimal';S.ApplyLayout()
         check(E.HasRowSeal() and E.RowSeal() and E.TrayY()==13 and tray.scale==1 and tray.y==13,'Minimal with the row seal: the tray row sits on the seal line')
-        check(near(sb.y*0.6+80,13+34/2+4+12) and sb.x<0 and near(row.y-16,13+34/2+4+24+4),'Minimal with the row seal: mini wing above the row, suggestions above the wing')
+        check(near(sb.y*0.6+80,13+52/2+4+12) and sb.x<0 and near(row.y-16,13+52/2+4+24+4),'Minimal with the row seal: mini wing above the row, suggestions above the wing')
         E.Profile().tray=false;check(not E.HasRowSeal(),'No tray, no row seal')
         E.Profile().tray=true
         -- 0.14.34 Vertical: Minimal with the icons in a column. An older

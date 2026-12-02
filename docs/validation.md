@@ -2,6 +2,15 @@
 
 Sections below 0.4.0 describe releases made under the Eclipse name and keep the names those releases used.
 
+## 0.14.36 (prerelease) — larger class icon in Minimal and Vertical
+
+- **Request (user, 2026-12-02, screenshot of the 0.14.35 Vertical column):** "class icon is too small".
+- **Game evidence (2026-12-02, that screenshot, 0.14.35, Vertical, folded):** the column shows in game: the unframed class icon on top, then the shard counter (25) and three reminders below it. The class icon is drawn about 29 px wide against about 50 px for the framed icons (screenshot pixels), and its centre sits a few pixels left of theirs.
+- **Change:** the row seal is `ROW_SEAL` = 52 px in the row, line and column (was `TRAY_ICON`, 34 px). `E.ROW_SEAL` in the companion sizes the click button, the target distance's place above the icon, the mini wing above the row and the install cue strip's offset. The other tray icons stay 34 px.
+- **The size is an estimate from the screenshot.** Why a 34 px crest drew that much smaller than a 34 px framed icon was not established.
+- **Mock evidence:** `tests/test_pack.py` (seal size, the other icons one size), `tests/state.lua` (52 px button, distance place), `tests/selection.lua` (wing place); native schema check against the local ForeverAuras checkout.
+- **Not yet checked in game:** the new size, how a Modern Aura Group spaces a first icon larger than the rest, and whether the button covers the icon exactly.
+
 ## 0.14.35 (prerelease) — the small class icon takes the seal's clicks
 
 - **Request (user, 2026-12-02, screenshot of the 0.14.34 Minimal row):** "should like any other theme, right click can open config, movable, hints mouseover".

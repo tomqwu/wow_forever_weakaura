@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.36 — 2026-12-02 (prerelease)
+
+User (screenshot of the Vertical column in game): "class icon is too small".
+
+- **Larger class icon in Minimal and Vertical.** The unframed class icon is now 52 px (was 34 px), so it reads at the same weight as the framed icons beside it. Its click button, the target distance above it and the wing above the row follow the new size.
+- Choose **Update Auras** in `/fa` for your class.
+
 ## 0.14.35 — 2026-12-02 (prerelease)
 
 User (screenshot of the Minimal row in game): "should like any other theme, right click can open config, movable, hints mouseover".
