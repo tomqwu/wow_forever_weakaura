@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.34 — 2026-12-02 (prerelease)
+
+User (screenshot of the Minimal row in game): "should be vertical theme too, the class icon should be just icon, no wrapper line".
+
+- **Vertical frame style.** A fourth choice in **Settings → Display → Frame style** (`/fhud style vertical`). It is the Minimal style with the folded icons in a column: the class icon on top, then shards and reminders below it.
+- **Class icon without a frame.** In the Minimal and Vertical styles the class icon is the crest alone, with no ring or frame around it.
+- Choose **Update Auras** in `/fa` for your class. Until then Vertical shows the Minimal row, and the class icon keeps its frame.
+
 ## 0.14.33 — 2026-12-01 (prerelease)
 
 User (screenshot of the Minimal row): "overall too small, normal size like other bar, just the class icon is spell size is fine".

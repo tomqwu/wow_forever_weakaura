@@ -5,7 +5,7 @@ ForeverHUD = E
 -- v0.3.2 strings compare this field literally. Preserve that bridge while
 -- allowing class imports to update independently with this compatible helper.
 E.version = "0.3.2"
-E.releaseVersion = "0.14.33"
+E.releaseVersion = "0.14.34"
 E.importAPI = 2
 E.rootID = "ForeverHUD"
 -- Since 0.5.0 displays every class shares live in one Core group; each class
@@ -39,7 +39,7 @@ local defaults = {
     -- bars, small seal and icons, no painted frame).
     frameStyle="Bars",
 }
-E.FRAME_STYLES = {"Bars", "Globes", "Minimal"}
+E.FRAME_STYLES = {"Bars", "Globes", "Minimal", "Vertical"}
 function E.Globes()
     local p = E.Profile()
     return p ~= nil and p.frameStyle == "Globes"
@@ -56,9 +56,15 @@ end
 E.MINIMAL = {seal=0.5, tray=1, icon=1, handle=44}
 -- Matches RETRACTED_SEAL, TRAY_ICON and TRAY_ROW1_Y in scripts/build.py.
 E.FOLDED_SEAL, E.TRAY_ICON = 106, 34
+-- 0.14.34 (user: "should be vertical theme too"): the Vertical style is the
+-- Minimal style with the folded icons in a column, the class icon on top.
 function E.Minimal()
     local p = E.Profile()
-    return p ~= nil and p.frameStyle == "Minimal"
+    return p ~= nil and (p.frameStyle == "Minimal" or p.frameStyle == "Vertical")
+end
+function E.Vertical()
+    local p = E.Profile()
+    return p ~= nil and p.frameStyle == "Vertical"
 end
 function E.SealScale() return E.Minimal() and E.MINIMAL.seal or 1 end
 function E.TrayScale() return E.Minimal() and E.MINIMAL.tray or 1 end
@@ -70,15 +76,28 @@ function E.TrayScale() return E.Minimal() and E.MINIMAL.tray or 1 end
 -- the installed class group has the icon (an older group keeps the half-size
 -- seal above the row).
 function E.RowSeal() return E.Minimal() end
-function E.RowSealID()
-    local classID = E.ClassID and E.ClassID()
-    return classID and (classID.." | Tray | Row | Seal") or nil
-end
-function E.HasRowSeal()
-    local p, api, id = E.Profile(), E.API and E.API(), E.RowSealID()
-    if not p or p.frameStyle ~= "Minimal" or p.tray == false or not api or not api.GetData or not id then return false end
+local function installed(id)
+    local api = E.API and E.API()
+    if not api or not api.GetData or not id then return false end
     local ok, data = pcall(api.GetData, id)
     return ok and type(data) == "table" and data.id == id
+end
+-- 0.14.34: class groups from 0.14.34 carry the folded icons a second time as
+-- a column ("... | Tray | Column"). The Vertical style shows it instead of
+-- the row; with an older class group it falls back to the Minimal row.
+function E.HasColumn()
+    local p, classID = E.Profile(), E.ClassID and E.ClassID()
+    if not p or p.frameStyle ~= "Vertical" or p.tray == false or not classID then return false end
+    return installed(classID.." | Tray | Column | Seal")
+end
+function E.RowSealID()
+    local classID = E.ClassID and E.ClassID()
+    return classID and (classID.." | Tray | "..(E.HasColumn() and "Column" or "Row").." | Seal") or nil
+end
+function E.HasRowSeal()
+    local p = E.Profile()
+    if not p or not E.Minimal() or p.tray == false then return false end
+    return installed(E.RowSealID())
 end
 -- The tray row's centre: 4 px under the folded seal's art, or on the seal's
 -- own line when the seal is in the row.
@@ -106,7 +125,7 @@ end
 -- Painted frame, runes and effects: Artwork on, and not the Minimal style.
 function E.Decor()
     local p = E.Profile()
-    return p ~= nil and p.art ~= false and p.art ~= nil and p.frameStyle ~= "Minimal"
+    return p ~= nil and p.art ~= false and p.art ~= nil and not E.Minimal()
 end
 -- 0.13.10: weapon enchant reminders are on by default only for the classes
 -- that make their own (Firestone, Shaman imbues, Rogue poisons); anyone can
@@ -235,7 +254,7 @@ local function fill(profile)
     end
     if profile.cooldownLayout~='Forever' and profile.cooldownLayout~='Class plan' then profile.cooldownLayout='Forever' end
     if profile.swingMode~='Auto' and profile.swingMode~='Single' and profile.swingMode~='Dual' then profile.swingMode='Auto' end
-    if profile.frameStyle~='Bars' and profile.frameStyle~='Globes' and profile.frameStyle~='Minimal' then profile.frameStyle='Bars' end
+    if profile.frameStyle~='Bars' and profile.frameStyle~='Globes' and profile.frameStyle~='Minimal' and profile.frameStyle~='Vertical' then profile.frameStyle='Bars' end
 end
 function E.InitDB()
     if type(ForeverHUDDB) ~= "table" then ForeverHUDDB = {} end
@@ -317,10 +336,12 @@ function E.Gate(module, class)
         if E.Mini() then return false end
         module = "primary"
     end
+    if module == "trayColumn" then return E.Retracted() and E.HasColumn() end
     if p[module] == false then return false end
     local mini = (module == "primary" or module == "suggest") and E.Mini()
     -- 0.8 retracted mode: while folded only the seal and its tray remain.
-    if module == "tray" then return E.Retracted() end
+    -- 0.14.34: the row, or in the Vertical style its column twin, never both.
+    if module == "tray" then return E.Retracted() and not E.HasColumn() end
     if E.Retracted() and not mini and (module == "buffs" or module == "maintenance" or module == "trackedBars" or module == "suggest") then return false end
     if module == "motion" and not E.Decor() then return false end
     if module == "fx" and (not E.Decor() or (E.state and (not E.state.world or E.state.loading or E.state.hidden or preview
@@ -791,6 +812,9 @@ function E.RefreshInstallCue(recheck)
         local has = function(id) return api and api.GetData and classID and type(api.GetData(id)) == "table" end
         -- The installed class group draws the icon in its row; only catch the mouse.
         local inRow = p.tray ~= false and has(classID.." | Tray | Row | Install")
+        -- 0.14.34: in the Vertical style the click area is the column's own
+        -- gear icon, wherever the column puts it.
+        local gear = inRow and E.HasColumn() and api.GetRegion and api.GetRegion(classID.." | Tray | Column | Install")
         local x = (inRow or not has(classID) or p.tray == false) and 0 or E.INSTALL_CUE.side
         cueRing:SetShown(not inRow); cueArt:SetShown(not inRow); cueFrame:SetShown(not inRow)
         cue:SetSize(inRow and E.INSTALL_CUE.strip or E.INSTALL_CUE.size, E.INSTALL_CUE.size)
@@ -799,6 +823,10 @@ function E.RefreshInstallCue(recheck)
         local size = p.scale*tray
         cue:SetScale(size); cue:ClearAllPoints()
         cue:SetPoint("CENTER", UIParent, "CENTER", p.x/size + x, p.y/size + E.TrayY()/tray)
+        if type(gear) == "table" then
+            cue:SetScale(1); cue:ClearAllPoints()
+            cue:SetPoint("TOPLEFT", gear, "TOPLEFT"); cue:SetPoint("BOTTOMRIGHT", gear, "BOTTOMRIGHT")
+        end
         E.installCueInRow = inRow == true
     end
     cue:SetShown(show == true)

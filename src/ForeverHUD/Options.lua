@@ -589,8 +589,8 @@ SlashCmdList.FOREVERHUD = function(message)
     local minimapKey,minimapValue=(message or ''):lower():match('^%s*(%a+)%s+(%a+)%s*$')
     minimapKey=({minimap='show',buttons='group'})[minimapKey or '']
     minimapValue=({on=true,off=false})[minimapValue or '']
-    -- 0.14.6: /fhud style bars|globes|minimal picks the frame style.
-    local style=({bars='Bars',globes='Globes',globe='Globes',minimal='Minimal',mini='Minimal',min='Minimal'})[((message or ''):lower():match('^%s*style%s+(%a+)%s*$')) or '']
+    -- 0.14.6: /fhud style bars|globes|minimal|vertical picks the frame style.
+    local style=({bars='Bars',globes='Globes',globe='Globes',minimal='Minimal',mini='Minimal',min='Minimal',vertical='Vertical',vert='Vertical',column='Vertical'})[((message or ''):lower():match('^%s*style%s+(%a+)%s*$')) or '']
     if style then
         E.Set('frameStyle',style); E.RefreshOptions()
         print('ForeverHUD: '..E.L('Frame style')..': '..E.L(style))

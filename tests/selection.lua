@@ -114,6 +114,24 @@ do
         check(near(sb.y*0.6+80,13+34/2+4+12) and sb.x<0 and near(row.y-16,13+34/2+4+24+4),'Minimal with the row seal: mini wing above the row, suggestions above the wing')
         E.Profile().tray=false;check(not E.HasRowSeal(),'No tray, no row seal')
         E.Profile().tray=true
+        -- 0.14.34 Vertical: Minimal with the icons in a column. An older
+        -- class group (no column) keeps the Minimal row.
+        E.Profile().frameStyle='Vertical';S.ApplyLayout()
+        check(E.Minimal() and E.Vertical() and not E.HasColumn() and E.RowSealID()==markID and E.HasRowSeal() and E.Gate('tray','WARLOCK')==E.Retracted() and not E.Gate('trayColumn','WARLOCK'),
+            'Vertical without the column falls back to the Minimal row')
+        local columnID='ForeverHUD | Warlock | Tray | Column | Seal'
+        local rowData=ForeverAuras.GetData
+        ForeverAuras.GetData=function(id)if id==columnID then return {id=id} end return rowData(id) end
+        check(E.HasColumn() and E.RowSealID()==columnID and E.HasRowSeal() and E.TrayY()==13,'Vertical with the column: the seal is the column icon')
+        local folded=E.Retracted
+        E.Retracted=function()return true end
+        check(E.Gate('trayColumn','WARLOCK') and not E.Gate('tray','WARLOCK'),'Vertical shows the column, not the row')
+        E.Profile().frameStyle='Minimal'
+        check(not E.HasColumn() and E.Gate('tray','WARLOCK') and not E.Gate('trayColumn','WARLOCK') and E.RowSealID()==markID,'Minimal shows the row, not the column')
+        E.Profile().frameStyle='Vertical';E.Profile().tray=false
+        check(not E.HasColumn() and not E.Gate('trayColumn','WARLOCK'),'No tray, no column')
+        E.Profile().tray=true;E.Retracted=folded
+        ForeverAuras.GetData=rowData
         E.Profile().frameStyle='Bars';S.ApplyLayout()
         check(tray.y==-61 and row.y==86 and near(lt.x*0.6,71),'Bars restores the row under the seal')
         ForeverAuras.GetData=getData

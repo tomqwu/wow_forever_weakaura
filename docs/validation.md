@@ -2,6 +2,16 @@
 
 Sections below 0.4.0 describe releases made under the Eclipse name and keep the names those releases used.
 
+## 0.14.34 (prerelease) — Vertical style, unframed class icon
+
+- **Request (user, 2026-12-02, screenshot of the 0.14.33 Minimal row):** "should be vertical theme too, the class icon should be just icon, no wrapper line".
+- **Game evidence (2026-12-02, that screenshot, 0.14.33, Minimal, folded):** the row shows the framed class icon, shards (24) and two reminders at one size on one line. This confirms 0.14.33's sizes and frame in the client.
+- **Vertical:** `frameStyle` accepts a fourth value, `Vertical`. `E.Minimal()` is true for it, so it has the Minimal look. Each class group gains `Tray | Column`, a Modern Aura Group with `blizzardFlowGrowth='DOWN'` at the seal's line (y=13), holding a copy of every `Tray | Row` icon in the same order. A copy differs only in its ID, UID and gate (`Gate("trayColumn")`); it shares its original's load flag and discovery entry. `E.Gate("tray")` is false and `E.Gate("trayColumn")` true while the style is Vertical and the installed class group has `Tray | Column | Seal` (`E.HasColumn()`); otherwise the row shows. The click button and the install cue's click area anchor to the column's own seal and gear regions.
+- **Class icon:** `Tray | Row | Seal` (and its column copy) hides its frame texture and has no ring.
+- **Cost:** both the row and the column are loaded while the tray module is on; one is hidden by its gate.
+- **Mock evidence:** `tests/test_pack.py` (column order, growth, gates, shared flags), `tests/selection.lua` (gates, fallback to the row, seal ID), `tests/core.lua`, `tests/options.lua`; native schema check against the local ForeverAuras checkout.
+- **Not yet checked in game:** the Vertical column has not been seen in the client. Open points: whether ordinary icons (class icon, shards, gear) chain correctly in a `DOWN` Modern Aura Group, where the first icon sits relative to the seal line, and whether the click button tracks the column's seal.
+
 ## 0.14.33 (prerelease) — Minimal at normal sizes
 
 - **Game evidence (2026-12-01, user screenshot of 0.14.31/0.14.32, Minimal, folded):** the row seal is first in the tray row, followed by the shard count and two more icons, so ForeverAuras does chain the ordinary seal icon first. The seal drew far smaller than its neighbours. The user: "overall too small, normal size like other bar, just the class icon is spell size is fine".

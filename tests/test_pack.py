@@ -424,8 +424,10 @@ class PackTests(unittest.TestCase):
                 module='(imbue|oil)' if ' | Weapon reminder | ' in id else 'petMissing' if id.endswith(' | Pet missing') else 'fedMissing' if id.endswith(' | Well Fed missing') else 'bagMissing' if id.endswith(' | Sleeping bag missing') else 'tray'
                 self.assertRegex(d['load']['loadFlag'],f'^FOREVERHUD_{cls}_{module}',id)
                 gate=d['triggers'][max(k for k in d['triggers'] if isinstance(k,int))]['trigger'].get('custom','')
-                if 'controlledChildren' not in d: self.assertIn('Gate("tray"',gate,id)
-                self.assertLess(d['yOffset']+by_id[d['parent']]['yOffset'],-40,'Tray hangs below the larger seal')
+                column=' | Tray | Column' in id
+                if 'controlledChildren' not in d: self.assertIn('Gate("trayColumn"' if column else 'Gate("tray"',gate,id)
+                # 0.14.34: the Vertical style's column starts on the seal's line.
+                if not column: self.assertLess(d['yOffset']+by_id[d['parent']]['yOffset'],-40,'Tray hangs below the larger seal')
             row=by_id[prefix+' | Tray | Row']
             self.assertEqual((row['blizzardFlow'],row['blizzardFlowGrowth']),(True,'CENTER_HORIZONTAL'))
             names=[by_id[id]['triggers'][1]['trigger']['auraRankSpellIDs'] for id in row['controlledChildren'] if id.split(' | ')[-1] in ('Food','Drink','Well Fed')]
@@ -442,7 +444,7 @@ class PackTests(unittest.TestCase):
             self.assertIn(f"E.INSTALL_CUE = {{size=34, y={row['yOffset']},",(ROOT/'src/ForeverHUD/Core.lua').read_text(**UTF8))
             icon_size=by_id[row['controlledChildren'][0]]['width']
             self.assertEqual(big['yOffset']-big['height']//2-(row['yOffset']+icon_size//2),4)
-            self.assertEqual(by_id[prefix+' | Tray']['controlledChildren'],[row['id']],'Everything in the tray sits in the one row')
+            self.assertEqual(by_id[prefix+' | Tray']['controlledChildren'],[row['id'],prefix+' | Tray | Column'],'Everything in the tray sits in the row, or in its column copy (0.14.34)')
             # 0.13.5: the install cue is the row's last icon, on the same
             # line as every other notification, shown only on NeedsAuras().
             cue=by_id[row['controlledChildren'][-1]]
@@ -463,12 +465,27 @@ class PackTests(unittest.TestCase):
             mark=by_id[prefix+' | Tray | Row | Seal']
             self.assertEqual(by_id[prefix+' | Tray | Row']['controlledChildren'][0],mark['id'])
             self.assertEqual((mark['width'],mark['displayIcon'],mark['iconSource'],mark['zoom'],mark['cooldown']),(TRAY_ICON,MEDIA+'crest-'+cls.lower(),0,0.12,False))
-            # 0.14.33: framed like the other tray icons, with no text.
-            self.assertEqual([s['type'] for s in mark['subRegions'] if s.get('text_visible',True)],['subbackground','subborder','subtexture'],'Ring and frame, no text')
-            self.assertEqual([s['type'] for s in mark['subRegions']],[s['type'] for s in by_id[prefix+' | Tray | Row | Install']['subRegions'] if s['type']!='subglow'],'Dressed like the install cue')
+            # 0.14.34: the crest alone, no ring, frame or text.
+            self.assertEqual([s['type'] for s in mark['subRegions'] if s.get('text_visible',True) and s.get('textureVisible',True)],['subbackground'],'Just the icon')
             self.assertIn(f'Gate("tray","{cls}") and ForeverHUD.RowSeal and ForeverHUD.RowSeal()',mark['triggers'][2]['trigger']['custom'])
             self.assertNotIn(mark['id'],self.eligibility)
             self.assertIn('ForeverHUD.Retracted() and not (ForeverHUD.RowSeal and ForeverHUD.RowSeal())',by_id[prefix+' | Seal | Retracted']['triggers'][2]['trigger']['custom'])
+        # 0.14.34: the Vertical style's column holds a copy of every row icon,
+        # growing down from the seal's line, gated "trayColumn".
+        for cls,c in CLASSES.items():
+            prefix=f"ForeverHUD | {c['name']}"
+            row,col=by_id[prefix+' | Tray | Row'],by_id[prefix+' | Tray | Column']
+            self.assertEqual((col['blizzardFlow'],col['blizzardFlowGrowth'],col['blizzardFlowSpacing'],col['xOffset'],col['yOffset'],col['parent']),
+                (True,'DOWN',row['blizzardFlowSpacing'],0,13,prefix+' | Tray'))
+            self.assertEqual([id.replace(' | Tray | Column | ',' | Tray | Row | ') for id in col['controlledChildren']],row['controlledChildren'])
+            for id in col['controlledChildren']:
+                twin,d=by_id[id],by_id[id.replace(' | Tray | Column | ',' | Tray | Row | ')]
+                self.assertEqual((twin['parent'],twin['load'],twin['width']),(col['id'],d['load'],d['width']))
+                self.assertNotEqual(twin['uid'],d['uid'])
+                text,source=json.dumps(twin),json.dumps(d)
+                self.assertNotIn('Gate(\\"tray\\"',text);self.assertIn('Gate(\\"trayColumn\\"',text)
+                self.assertEqual(text.count('trayColumn'),source.count('Gate(\\"tray\\"'))
+                self.assertEqual(self.eligibility.get(id),self.eligibility.get(d['id']))
         texts={s['text_text']:s['text_visible'] for s in shards['subRegions'] if s['type']=='subtext'}
         self.assertEqual(texts,{'%p':False,'%s':True},'One count, in the corner')
         # 0.9.3: the native buttons' dark inner ring, under the frame.
@@ -851,18 +868,18 @@ class PackTests(unittest.TestCase):
         # 0.13.12: native Conditions trigger, no living pet and not mounted.
         by_id={d['id']:d for d in self.regions}
         pets=sorted(id for id in by_id if id.endswith(' | Pet missing'))
-        self.assertEqual(pets,['ForeverHUD | Hunter | Pet missing','ForeverHUD | Hunter | Tray | Row | Pet missing',
-            'ForeverHUD | Warlock | Pet missing','ForeverHUD | Warlock | Tray | Row | Pet missing'])
+        self.assertEqual(pets,['ForeverHUD | Hunter | Pet missing','ForeverHUD | Hunter | Tray | Column | Pet missing','ForeverHUD | Hunter | Tray | Row | Pet missing',
+            'ForeverHUD | Warlock | Pet missing','ForeverHUD | Warlock | Tray | Column | Pet missing','ForeverHUD | Warlock | Tray | Row | Pet missing'])
         for id in pets:
             d=by_id[id];cls=id.split(' | ')[1].upper()
             t=d['triggers'][1]['trigger']
             self.assertEqual((t['type'],t['event'],t['unit'],t['use_HasPet'],t['use_mounted']),('unit','Conditions','player',False,False),id)
-            place='tray' if ' | Tray | ' in id else 'maintenance'
+            place='trayColumn' if ' | Tray | Column | ' in id else 'tray' if ' | Tray | ' in id else 'maintenance'
             # 0.14.8: Warlocks have a "no sacrifice buff" trigger before the gate.
             gate=4 if cls=='WARLOCK' else 3
             self.assertIn(f'Gate("{place}","{cls}") and ForeverHUD.Gate("petMissing","{cls}")',d['triggers'][gate]['trigger']['custom'],id)
             self.assertEqual((self.eligibility[id]['module'],self.eligibility[id]['requires'],self.eligibility[id]['seeds']),
-                ('petMissing',place,[{'WARLOCK':688,'HUNTER':883}[cls]]),id)
+                ('petMissing','tray' if place=='trayColumn' else place,[{'WARLOCK':688,'HUNTER':883}[cls]]),id)
             self.assertEqual((d['animation']['main']['alphaType'],d['animation']['main']['duration']),('alphaPulse',2.4),id)
             self.assertEqual((d['iconSource'],d['triggers'][2]['trigger']['spellName']),(2,{'WARLOCK':688,'HUNTER':883}[cls]),id)
 
@@ -883,7 +900,7 @@ class PackTests(unittest.TestCase):
                 module='imbue' if t['enchantKind']=='imbue' else 'oil'
                 self.assertEqual(t['enchantKind'],{'imbue':'imbue','oil':'temporary'}[module])
                 self.assertRegex(d['load']['loadFlag'],f'^FOREVERHUD_{cls}_{module}',id)
-                place='tray' if ' | Tray | ' in id else 'maintenance'
+                place='trayColumn' if ' | Tray | Column | ' in id else 'tray' if ' | Tray | ' in id else 'maintenance'
                 gate=d['triggers'][max(k for k in d['triggers'] if isinstance(k,int))]['trigger']['custom']
                 self.assertIn(f'Gate("{place}","{cls}")',gate,id);self.assertIn(f'Gate("{module}","{cls}")',gate,id)
                 main=d['animation']['main']
@@ -898,7 +915,7 @@ class PackTests(unittest.TestCase):
                 self.assertEqual((main['type'],main['alphaType'],main['alpha'],main['duration']),('custom','alphaPulse',0.4,2.4),id)
                 self.assertTrue(d['displayIcon'].startswith('Interface\\Icons\\'),id)
                 self.assertTrue([s for s in d['subRegions'] if s['type']=='subglow'],id)
-        names=lambda cls:[id.split(' | ')[-1] for id in reminders(cls) if ' | Tray | ' in id]
+        names=lambda cls:[id.split(' | ')[-1] for id in reminders(cls) if ' | Tray | Row | ' in id]
         self.assertEqual(names('WARLOCK'),['Firestone or Spellstone missing','Oil or stone missing'])
         self.assertEqual(names('SHAMAN'),['Oil or stone missing','Weapon imbue missing'])
         self.assertEqual(names('ROGUE'),['Main-hand poison missing','Off-hand poison missing'])

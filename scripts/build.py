@@ -16,7 +16,7 @@ from catalog import (CLASSES, candidates, RANKS, PLANS, SCHOOLS, PREPARATION, EF
     HEATING_UP, FINGERS_OF_FROST, MISSILE_BARRAGE, MAELSTROM_WEAPON,
     HEALTH_COLOR, PET_HEALTH_COLOR, UNKNOWN_RESOURCE_COLOR, RESOURCE_STYLES)
 
-VERSION = "0.14.33"
+VERSION = "0.14.34"
 TITLE = "ForeverHUD"
 MEDIA = "Interface\\AddOns\\ForeverHUD\\Media\\"
 EVENTS = "PLAYER_ENTERING_WORLD PLAYER_REGEN_DISABLED PLAYER_REGEN_ENABLED PLAYER_TARGET_CHANGED UPDATE_SHAPESHIFT_FORM FOREVERHUD_UPDATE FA_OPTIONS_CLOSED"
@@ -430,6 +430,10 @@ def pet_missing_trigger():
     # Tristate false: shown only while there is no living pet and not mounted.
     return dict(type='unit',event='Conditions',unit='player',use_HasPet=False,use_mounted=False)
 CENTRED_FLOW = dict(blizzardFlow=True, blizzardFlowGrowth='CENTER_HORIZONTAL', blizzardFlowSpacing=2)
+# 0.14.34: the Vertical style's column grows down from the class icon, which
+# sits on the seal's line.
+COLUMN_FLOW = dict(blizzardFlow=True, blizzardFlowGrowth='DOWN', blizzardFlowSpacing=2)
+TRAY_COLUMN_Y = 13
 # Class-plan secondary rows by side: damage left, support right.
 ROLE_X = {'Offense':-160,'Control':0,'Defense':160}
 # Neutral Core paint until the helper applies the class colour.
@@ -1143,7 +1147,11 @@ def generate():
         # other tray icons (ring and frame), and zoomed past the crest art's
         # transparent margin (about 6% a side), so it fills the same square.
         mark.update(iconSource=0,displayIcon=MEDIA+'crest-'+cls.lower(),cooldown=False,zoom=ROW_SEAL_ZOOM)
-        tray_look(mark)
+        # 0.14.34 (user: "the class icon should be just icon, no wrapper
+        # line"): the crest alone, without the ring, the frame or text.
+        for sub in mark['subRegions']:
+            if sub.get('type')=='subtext': sub['text_visible']=False
+            if sub.get('type')=='subtexture': sub['textureVisible']=False
         mark['triggers'][2]['trigger']['custom']=(f'function() return ForeverHUD and ForeverHUD.Gate("tray","{cls}") '
             'and ForeverHUD.RowSeal and ForeverHUD.RowSeal() or false end')
         if c.get('extra')=='shards':
@@ -1214,6 +1222,26 @@ def generate():
             if d['id'].startswith(tray+' | ') and entry and any(isinstance(seed,str) for seed in entry['seeds']):
                 p.eligibility.pop(d['id'])
                 d['load']['loadFlag']=f'FOREVERHUD_{cls}_tray'
+        # 0.14.34 (user: "should be vertical theme too"): the Vertical style
+        # shows the same icons top to bottom, the class icon first. A Modern
+        # Aura Group reads its growth from saved data, so the column is a
+        # second group holding a copy of every row icon. Only the gate
+        # differs ("trayColumn"); a copy shares its original's load flag and
+        # discovery seeds. The companion's Gate shows one or the other.
+        col=tray+' | Column'; p.group(col,tray,cls,'tray',y=TRAY_COLUMN_Y).update(COLUMN_FLOW,blizzardFlowSpacing=TRAY_SPACING)
+        def column_gate(value):
+            if isinstance(value,str): return value.replace('Gate("tray"','Gate("trayColumn"')
+            if isinstance(value,dict): return {k:column_gate(v) for k,v in value.items()}
+            if isinstance(value,list): return [column_gate(v) for v in value]
+            return value
+        for d in [d for d in p.displays if d.get('parent')==row]:
+            twin=column_gate(copy.deepcopy(d))
+            twin['id']=col+d['id'][len(row):]
+            twin['uid']=hashlib.sha256(twin['id'].encode()).hexdigest()[:11]
+            twin['parent']=col
+            p.by_id[col]['controlledChildren'].append(twin['id'])
+            p.displays.append(twin);p.by_id[twin['id']]=twin
+            if d['id'] in p.eligibility: p.eligibility[twin['id']]=copy.deepcopy(p.eligibility[d['id']])
         # 0.9 spell suggestions: a fixed row over Health. Each rule is a
         # native check (power/health curve, Show On Missing, aura active);
         # nothing is inferred in Lua. Protected percentages cannot be
