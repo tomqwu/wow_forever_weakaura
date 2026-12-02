@@ -184,13 +184,32 @@ do
     -- 0.14.30: on the Minimal style's half-size seal the text sits half as low.
     p.frameStyle='Minimal';E.PlaceHandle()
     check(root.y==13-31*0.5,'Minimal: the target distance stays on the small seal')
-    -- 0.14.31: with the seal in the tray row, the folded button covers that
-    -- icon, the distance sits above the row, and hovering opens no ghost.
+    -- 0.14.31: an older class group has the seal in the centred row, where
+    -- the button cannot follow it: the distance sits above the row and
+    -- hovering opens no ghost.
     ForeverAuras.GetData=function(id)return id:find(' | Tray | Row | Seal',1,true) and {id=id} or nil end
     E.PlaceHandle()
-    check(E.HasRowSeal() and E.handle.point[1]=='BOTTOMRIGHT' and E.handle.point[2]==root,'Minimal: the button covers the row seal')
+    check(E.HasRowSeal() and E.TrayVariant()==nil and E.handle.point[2]==UIParent,'Minimal, older group: the button stays on the HUD anchor')
     check(math.abs(root.y-(13+34/2+10))<1e-9,'Minimal: the target distance sits above the row')
-    E.Hover(true);check(not E.peeking and not S.open,'Minimal row seal: no hover ghost')
+    E.Hover(true);check(not E.peeking and not S.open,'Minimal centred row seal: no hover ghost')
+    E.Hover(false)
+    -- 0.14.35: the line starts at the class icon on the HUD anchor, so the
+    -- seal's own button covers it at icon size and behaves as in any style.
+    ForeverAuras.GetData=function(id)return (id:find(' | Tray | Row | Seal',1,true) or id:find(' | Tray | Line | Seal',1,true)) and {id=id} or nil end
+    E.PlaceHandle()
+    check(E.TrayVariant()=='Line' and E.RowSealID():find(' | Tray | Line | Seal',1,true) and E.handle.point[1]=='CENTER' and E.handle.point[2]==UIParent
+        and E.handle.width==34 and E.handle.height==34 and handleY()==13,'Minimal line: a 34 px button on the class icon at the HUD anchor')
+    do
+        local toggled=0
+        local toggle=E.ToggleOptions
+        E.ToggleOptions=function()toggled=toggled+1 end
+        E.handle.scripts.OnClick(E.handle,'RightButton')
+        E.ToggleOptions=toggle
+        check(toggled==1,'Minimal line: right-click opens settings')
+    end
+    E.handle.scripts.OnEnter(E.handle)
+    check(E.peeking==true,'Minimal line: hovering opens the ghost like the other styles')
+    E.handle.scripts.OnLeave(E.handle);E.SetPeek(false)
     E.Hover(false)
     ForeverAuras.GetData=function()return nil end
     p.frameStyle='Bars';E.PlaceHandle()

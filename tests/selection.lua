@@ -120,16 +120,20 @@ do
         check(E.Minimal() and E.Vertical() and not E.HasColumn() and E.RowSealID()==markID and E.HasRowSeal() and E.Gate('tray','WARLOCK')==E.Retracted() and not E.Gate('trayColumn','WARLOCK'),
             'Vertical without the column falls back to the Minimal row')
         local columnID='ForeverHUD | Warlock | Tray | Column | Seal'
+        local lineID='ForeverHUD | Warlock | Tray | Line | Seal'
         local rowData=ForeverAuras.GetData
-        ForeverAuras.GetData=function(id)if id==columnID then return {id=id} end return rowData(id) end
-        check(E.HasColumn() and E.RowSealID()==columnID and E.HasRowSeal() and E.TrayY()==13,'Vertical with the column: the seal is the column icon')
+        ForeverAuras.GetData=function(id)if id==columnID or id==lineID then return {id=id} end return rowData(id) end
+        check(E.HasColumn() and E.TrayVariant()=='Column' and E.RowSealID()==columnID and E.HasRowSeal() and E.TrayY()==13,'Vertical with the column: the seal is the column icon')
         local folded=E.Retracted
         E.Retracted=function()return true end
-        check(E.Gate('trayColumn','WARLOCK') and not E.Gate('tray','WARLOCK'),'Vertical shows the column, not the row')
+        check(E.Gate('trayColumn','WARLOCK') and not E.Gate('tray','WARLOCK') and not E.Gate('trayLine','WARLOCK'),'Vertical shows the column only')
+        -- 0.14.35: Minimal shows the line that starts at the class icon.
         E.Profile().frameStyle='Minimal'
-        check(not E.HasColumn() and E.Gate('tray','WARLOCK') and not E.Gate('trayColumn','WARLOCK') and E.RowSealID()==markID,'Minimal shows the row, not the column')
+        check(E.TrayVariant()=='Line' and E.Gate('trayLine','WARLOCK') and not E.Gate('tray','WARLOCK') and not E.Gate('trayColumn','WARLOCK') and E.RowSealID()==lineID,'Minimal shows the line only')
+        E.Profile().frameStyle='Bars'
+        check(E.TrayVariant()==nil and E.Gate('tray','WARLOCK') and not E.Gate('trayLine','WARLOCK') and not E.Gate('trayColumn','WARLOCK'),'Bars shows the centred row only')
         E.Profile().frameStyle='Vertical';E.Profile().tray=false
-        check(not E.HasColumn() and not E.Gate('trayColumn','WARLOCK'),'No tray, no column')
+        check(not E.HasColumn() and E.TrayVariant()==nil and not E.Gate('trayColumn','WARLOCK'),'No tray, no column')
         E.Profile().tray=true;E.Retracted=folded
         ForeverAuras.GetData=rowData
         E.Profile().frameStyle='Bars';S.ApplyLayout()

@@ -424,8 +424,8 @@ class PackTests(unittest.TestCase):
                 module='(imbue|oil)' if ' | Weapon reminder | ' in id else 'petMissing' if id.endswith(' | Pet missing') else 'fedMissing' if id.endswith(' | Well Fed missing') else 'bagMissing' if id.endswith(' | Sleeping bag missing') else 'tray'
                 self.assertRegex(d['load']['loadFlag'],f'^FOREVERHUD_{cls}_{module}',id)
                 gate=d['triggers'][max(k for k in d['triggers'] if isinstance(k,int))]['trigger'].get('custom','')
-                column=' | Tray | Column' in id
-                if 'controlledChildren' not in d: self.assertIn('Gate("trayColumn"' if column else 'Gate("tray"',gate,id)
+                column=' | Tray | Column' in id or ' | Tray | Line' in id
+                if 'controlledChildren' not in d: self.assertIn('Gate("trayLine"' if ' | Tray | Line' in id else 'Gate("trayColumn"' if column else 'Gate("tray"',gate,id)
                 # 0.14.34: the Vertical style's column starts on the seal's line.
                 if not column: self.assertLess(d['yOffset']+by_id[d['parent']]['yOffset'],-40,'Tray hangs below the larger seal')
             row=by_id[prefix+' | Tray | Row']
@@ -444,7 +444,7 @@ class PackTests(unittest.TestCase):
             self.assertIn(f"E.INSTALL_CUE = {{size=34, y={row['yOffset']},",(ROOT/'src/ForeverHUD/Core.lua').read_text(**UTF8))
             icon_size=by_id[row['controlledChildren'][0]]['width']
             self.assertEqual(big['yOffset']-big['height']//2-(row['yOffset']+icon_size//2),4)
-            self.assertEqual(by_id[prefix+' | Tray']['controlledChildren'],[row['id'],prefix+' | Tray | Column'],'Everything in the tray sits in the row, or in its column copy (0.14.34)')
+            self.assertEqual(by_id[prefix+' | Tray']['controlledChildren'],[row['id'],prefix+' | Tray | Column',prefix+' | Tray | Line'],'Everything in the tray sits in the row, or in its column or line copy')
             # 0.13.5: the install cue is the row's last icon, on the same
             # line as every other notification, shown only on NeedsAuras().
             cue=by_id[row['controlledChildren'][-1]]
@@ -471,21 +471,25 @@ class PackTests(unittest.TestCase):
             self.assertNotIn(mark['id'],self.eligibility)
             self.assertIn('ForeverHUD.Retracted() and not (ForeverHUD.RowSeal and ForeverHUD.RowSeal())',by_id[prefix+' | Seal | Retracted']['triggers'][2]['trigger']['custom'])
         # 0.14.34: the Vertical style's column holds a copy of every row icon,
-        # growing down from the seal's line, gated "trayColumn".
+        # growing down from the seal's line, gated "trayColumn". 0.14.35: the
+        # Minimal style's line is the same, growing right, gated "trayLine".
         for cls,c in CLASSES.items():
             prefix=f"ForeverHUD | {c['name']}"
-            row,col=by_id[prefix+' | Tray | Row'],by_id[prefix+' | Tray | Column']
-            self.assertEqual((col['blizzardFlow'],col['blizzardFlowGrowth'],col['blizzardFlowSpacing'],col['xOffset'],col['yOffset'],col['parent']),
-                (True,'DOWN',row['blizzardFlowSpacing'],0,13,prefix+' | Tray'))
-            self.assertEqual([id.replace(' | Tray | Column | ',' | Tray | Row | ') for id in col['controlledChildren']],row['controlledChildren'])
-            for id in col['controlledChildren']:
-                twin,d=by_id[id],by_id[id.replace(' | Tray | Column | ',' | Tray | Row | ')]
-                self.assertEqual((twin['parent'],twin['load'],twin['width']),(col['id'],d['load'],d['width']))
-                self.assertNotEqual(twin['uid'],d['uid'])
-                text,source=json.dumps(twin),json.dumps(d)
-                self.assertNotIn('Gate(\\"tray\\"',text);self.assertIn('Gate(\\"trayColumn\\"',text)
-                self.assertEqual(text.count('trayColumn'),source.count('Gate(\\"tray\\"'))
-                self.assertEqual(self.eligibility.get(id),self.eligibility.get(d['id']))
+            row=by_id[prefix+' | Tray | Row']
+            for name,growth,gate in (('Column','DOWN','trayColumn'),('Line','RIGHT','trayLine')):
+                col=by_id[f'{prefix} | Tray | {name}'];mine=f' | Tray | {name} | '
+                self.assertEqual((col['blizzardFlow'],col['blizzardFlowGrowth'],col['blizzardFlowSpacing'],col['xOffset'],col['yOffset'],col['parent']),
+                    (True,growth,row['blizzardFlowSpacing'],0,13,prefix+' | Tray'))
+                self.assertEqual([id.replace(mine,' | Tray | Row | ') for id in col['controlledChildren']],row['controlledChildren'])
+                self.assertEqual(col['controlledChildren'][0],f'{prefix} | Tray | {name} | Seal','The class icon starts the line: a fixed place for its button')
+                for id in col['controlledChildren']:
+                    twin,d=by_id[id],by_id[id.replace(mine,' | Tray | Row | ')]
+                    self.assertEqual((twin['parent'],twin['load'],twin['width']),(col['id'],d['load'],d['width']))
+                    self.assertNotEqual(twin['uid'],d['uid'])
+                    text,source=json.dumps(twin),json.dumps(d)
+                    self.assertNotIn('Gate(\\"tray\\"',text);self.assertIn(f'Gate(\\"{gate}\\"',text)
+                    self.assertEqual(text.count(gate),source.count('Gate(\\"tray\\"'))
+                    self.assertEqual(self.eligibility.get(id),self.eligibility.get(d['id']))
         texts={s['text_text']:s['text_visible'] for s in shards['subRegions'] if s['type']=='subtext'}
         self.assertEqual(texts,{'%p':False,'%s':True},'One count, in the corner')
         # 0.9.3: the native buttons' dark inner ring, under the frame.
@@ -868,18 +872,18 @@ class PackTests(unittest.TestCase):
         # 0.13.12: native Conditions trigger, no living pet and not mounted.
         by_id={d['id']:d for d in self.regions}
         pets=sorted(id for id in by_id if id.endswith(' | Pet missing'))
-        self.assertEqual(pets,['ForeverHUD | Hunter | Pet missing','ForeverHUD | Hunter | Tray | Column | Pet missing','ForeverHUD | Hunter | Tray | Row | Pet missing',
-            'ForeverHUD | Warlock | Pet missing','ForeverHUD | Warlock | Tray | Column | Pet missing','ForeverHUD | Warlock | Tray | Row | Pet missing'])
+        self.assertEqual(pets,['ForeverHUD | Hunter | Pet missing','ForeverHUD | Hunter | Tray | Column | Pet missing','ForeverHUD | Hunter | Tray | Line | Pet missing','ForeverHUD | Hunter | Tray | Row | Pet missing',
+            'ForeverHUD | Warlock | Pet missing','ForeverHUD | Warlock | Tray | Column | Pet missing','ForeverHUD | Warlock | Tray | Line | Pet missing','ForeverHUD | Warlock | Tray | Row | Pet missing'])
         for id in pets:
             d=by_id[id];cls=id.split(' | ')[1].upper()
             t=d['triggers'][1]['trigger']
             self.assertEqual((t['type'],t['event'],t['unit'],t['use_HasPet'],t['use_mounted']),('unit','Conditions','player',False,False),id)
-            place='trayColumn' if ' | Tray | Column | ' in id else 'tray' if ' | Tray | ' in id else 'maintenance'
+            place='trayColumn' if ' | Tray | Column | ' in id else 'trayLine' if ' | Tray | Line | ' in id else 'tray' if ' | Tray | ' in id else 'maintenance'
             # 0.14.8: Warlocks have a "no sacrifice buff" trigger before the gate.
             gate=4 if cls=='WARLOCK' else 3
             self.assertIn(f'Gate("{place}","{cls}") and ForeverHUD.Gate("petMissing","{cls}")',d['triggers'][gate]['trigger']['custom'],id)
             self.assertEqual((self.eligibility[id]['module'],self.eligibility[id]['requires'],self.eligibility[id]['seeds']),
-                ('petMissing','tray' if place=='trayColumn' else place,[{'WARLOCK':688,'HUNTER':883}[cls]]),id)
+                ('petMissing','tray' if place.startswith('tray') else place,[{'WARLOCK':688,'HUNTER':883}[cls]]),id)
             self.assertEqual((d['animation']['main']['alphaType'],d['animation']['main']['duration']),('alphaPulse',2.4),id)
             self.assertEqual((d['iconSource'],d['triggers'][2]['trigger']['spellName']),(2,{'WARLOCK':688,'HUNTER':883}[cls]),id)
 
@@ -900,7 +904,7 @@ class PackTests(unittest.TestCase):
                 module='imbue' if t['enchantKind']=='imbue' else 'oil'
                 self.assertEqual(t['enchantKind'],{'imbue':'imbue','oil':'temporary'}[module])
                 self.assertRegex(d['load']['loadFlag'],f'^FOREVERHUD_{cls}_{module}',id)
-                place='trayColumn' if ' | Tray | Column | ' in id else 'tray' if ' | Tray | ' in id else 'maintenance'
+                place='trayColumn' if ' | Tray | Column | ' in id else 'trayLine' if ' | Tray | Line | ' in id else 'tray' if ' | Tray | ' in id else 'maintenance'
                 gate=d['triggers'][max(k for k in d['triggers'] if isinstance(k,int))]['trigger']['custom']
                 self.assertIn(f'Gate("{place}","{cls}")',gate,id);self.assertIn(f'Gate("{module}","{cls}")',gate,id)
                 main=d['animation']['main']
