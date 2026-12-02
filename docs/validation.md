@@ -2,6 +2,16 @@
 
 Sections below 0.4.0 describe releases made under the Eclipse name and keep the names those releases used.
 
+## 0.14.35 (prerelease) — the small class icon takes the seal's clicks
+
+- **Request (user, 2026-12-02, screenshot of the 0.14.34 Minimal row):** "should like any other theme, right click can open config, movable, hints mouseover".
+- **Game evidence (2026-12-02, that screenshot, 0.14.34, Minimal, folded):** the unframed class icon leads the centred row. The user's report implies the button did not answer there (no right-click, drag or tooltip).
+- **Cause (read from the installed ForeverAuras source, `SecretAuraStand.lua` and `SecretAuraFlow.lua` `PlaceNormalRegion`):** an icon in a Modern Aura Group is drawn by a copy inside the chain frame, and the display itself is anchored off screen. 0.14.31 to 0.14.34 anchored the companion's button to that display's region, so the button was off screen.
+- **Change:** each class group gains `Tray | Line`, a third copy of the tray row growing `RIGHT` from y=13, gated `Gate("trayLine")`. `E.TrayVariant()` returns `Column` (Vertical), `Line` (Minimal, or Vertical with an older group) or nil (the centred row). With a variant the button is no longer anchored to a region: it stays on the HUD anchor at 34 px, where the line or column's first icon is drawn. The hover preview is allowed again with a variant. The install cue's click strip lies to the right of the class icon (line) or below it (column).
+- **Cost:** three copies of the tray icons are loaded while the tray module is on; two are hidden by their gates.
+- **Mock evidence:** `tests/state.lua` (button place and size, right-click, hover), `tests/selection.lua` (one variant shown per style), `tests/test_pack.py` (line and column contents); native schema check against the local ForeverAuras checkout.
+- **Not yet checked in game:** that the first icon of a `RIGHT` or `DOWN` Modern Aura Group is drawn centred on the group's point (so the button covers it), and the Vertical column from 0.14.34.
+
 ## 0.14.34 (prerelease) — Vertical style, unframed class icon
 
 - **Request (user, 2026-12-02, screenshot of the 0.14.33 Minimal row):** "should be vertical theme too, the class icon should be just icon, no wrapper line".

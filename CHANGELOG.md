@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.35 — 2026-12-02 (prerelease)
+
+User (screenshot of the Minimal row in game): "should like any other theme, right click can open config, movable, hints mouseover".
+
+- **The small class icon works like the seal.** In the Minimal and Vertical styles the class icon now takes the same clicks as the seal in Bars and Globes: left-click expands or folds, right-click opens settings, Shift-click switches Stay folded, drag (or Ctrl-drag while locked) moves the HUD, and hovering shows the hints and the preview.
+- **Why it did not before:** the button was placed on a display that ForeverAuras keeps off screen while it draws a copy in the row, so the button was off screen too.
+- **Minimal row starts at the class icon.** The class icon sits on the HUD's anchor and the shards and reminders follow to its right, instead of the whole row being centred. That fixed place is what lets the button sit on it. Vertical already started at the class icon.
+- Choose **Update Auras** in `/fa` for your class.
+
 ## 0.14.34 — 2026-12-02 (prerelease)
 
 User (screenshot of the Minimal row in game): "should be vertical theme too, the class icon should be just icon, no wrapper line".

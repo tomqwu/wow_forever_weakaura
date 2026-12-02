@@ -16,7 +16,7 @@ from catalog import (CLASSES, candidates, RANKS, PLANS, SCHOOLS, PREPARATION, EF
     HEATING_UP, FINGERS_OF_FROST, MISSILE_BARRAGE, MAELSTROM_WEAPON,
     HEALTH_COLOR, PET_HEALTH_COLOR, UNKNOWN_RESOURCE_COLOR, RESOURCE_STYLES)
 
-VERSION = "0.14.34"
+VERSION = "0.14.35"
 TITLE = "ForeverHUD"
 MEDIA = "Interface\\AddOns\\ForeverHUD\\Media\\"
 EVENTS = "PLAYER_ENTERING_WORLD PLAYER_REGEN_DISABLED PLAYER_REGEN_ENABLED PLAYER_TARGET_CHANGED UPDATE_SHAPESHIFT_FORM FOREVERHUD_UPDATE FA_OPTIONS_CLOSED"
@@ -433,6 +433,8 @@ CENTRED_FLOW = dict(blizzardFlow=True, blizzardFlowGrowth='CENTER_HORIZONTAL', b
 # 0.14.34: the Vertical style's column grows down from the class icon, which
 # sits on the seal's line.
 COLUMN_FLOW = dict(blizzardFlow=True, blizzardFlowGrowth='DOWN', blizzardFlowSpacing=2)
+# 0.14.35: the Minimal style's line grows right from the class icon.
+LINE_FLOW = dict(blizzardFlow=True, blizzardFlowGrowth='RIGHT', blizzardFlowSpacing=2)
 TRAY_COLUMN_Y = 13
 # Class-plan secondary rows by side: damage left, support right.
 ROLE_X = {'Offense':-160,'Control':0,'Defense':160}
@@ -1227,21 +1229,31 @@ def generate():
         # Aura Group reads its growth from saved data, so the column is a
         # second group holding a copy of every row icon. Only the gate
         # differs ("trayColumn"); a copy shares its original's load flag and
-        # discovery seeds. The companion's Gate shows one or the other.
-        col=tray+' | Column'; p.group(col,tray,cls,'tray',y=TRAY_COLUMN_Y).update(COLUMN_FLOW,blizzardFlowSpacing=TRAY_SPACING)
-        def column_gate(value):
-            if isinstance(value,str): return value.replace('Gate("tray"','Gate("trayColumn"')
-            if isinstance(value,dict): return {k:column_gate(v) for k,v in value.items()}
-            if isinstance(value,list): return [column_gate(v) for v in value]
-            return value
-        for d in [d for d in p.displays if d.get('parent')==row]:
-            twin=column_gate(copy.deepcopy(d))
-            twin['id']=col+d['id'][len(row):]
-            twin['uid']=hashlib.sha256(twin['id'].encode()).hexdigest()[:11]
-            twin['parent']=col
-            p.by_id[col]['controlledChildren'].append(twin['id'])
-            p.displays.append(twin);p.by_id[twin['id']]=twin
-            if d['id'] in p.eligibility: p.eligibility[twin['id']]=copy.deepcopy(p.eligibility[d['id']])
+        # discovery seeds. The companion's Gate shows one of them.
+        # 0.14.35 (user: "should like any other theme, right click can open
+        # config, movable, hints mouseover"): the Minimal style gets a third
+        # copy, a line growing right from the class icon. An icon in a Modern
+        # Aura Group is drawn as a copy while the display is parked off
+        # screen, and the centred row's places depend on unreadable widths,
+        # so the companion's button could not follow the class icon there. A
+        # line and a column start at a fixed point: the HUD's anchor.
+        def twin_group(name,flow,gate):
+            group=tray+' | '+name; p.group(group,tray,cls,'tray',y=TRAY_COLUMN_Y).update(flow,blizzardFlowSpacing=TRAY_SPACING)
+            def regate(value):
+                if isinstance(value,str): return value.replace('Gate("tray"',f'Gate("{gate}"')
+                if isinstance(value,dict): return {k:regate(v) for k,v in value.items()}
+                if isinstance(value,list): return [regate(v) for v in value]
+                return value
+            for d in [d for d in p.displays if d.get('parent')==row]:
+                twin=regate(copy.deepcopy(d))
+                twin['id']=group+d['id'][len(row):]
+                twin['uid']=hashlib.sha256(twin['id'].encode()).hexdigest()[:11]
+                twin['parent']=group
+                p.by_id[group]['controlledChildren'].append(twin['id'])
+                p.displays.append(twin);p.by_id[twin['id']]=twin
+                if d['id'] in p.eligibility: p.eligibility[twin['id']]=copy.deepcopy(p.eligibility[d['id']])
+        twin_group('Column',COLUMN_FLOW,'trayColumn')
+        twin_group('Line',LINE_FLOW,'trayLine')
         # 0.9 spell suggestions: a fixed row over Health. Each rule is a
         # native check (power/health curve, Show On Missing, aura active);
         # nothing is inferred in Lua. Protected percentages cannot be

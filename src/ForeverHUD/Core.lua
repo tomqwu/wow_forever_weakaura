@@ -5,7 +5,7 @@ ForeverHUD = E
 -- v0.3.2 strings compare this field literally. Preserve that bridge while
 -- allowing class imports to update independently with this compatible helper.
 E.version = "0.3.2"
-E.releaseVersion = "0.14.34"
+E.releaseVersion = "0.14.35"
 E.importAPI = 2
 E.rootID = "ForeverHUD"
 -- Since 0.5.0 displays every class shares live in one Core group; each class
@@ -82,17 +82,29 @@ local function installed(id)
     local ok, data = pcall(api.GetData, id)
     return ok and type(data) == "table" and data.id == id
 end
--- 0.14.34: class groups from 0.14.34 carry the folded icons a second time as
--- a column ("... | Tray | Column"). The Vertical style shows it instead of
--- the row; with an older class group it falls back to the Minimal row.
-function E.HasColumn()
+-- 0.14.34: class groups carry the folded icons a second time as a column
+-- ("... | Tray | Column") for the Vertical style.
+-- 0.14.35 (user: "should like any other theme, right click can open config,
+-- movable, hints mouseover"): and a third time as a line growing right
+-- ("... | Tray | Line") for the Minimal style. ForeverAuras draws an icon in
+-- a Modern Aura Group as a copy and parks the display itself off screen, and
+-- in the centred row the copy's place depends on widths that cannot be read,
+-- so a button could not follow the class icon there. The line and the column
+-- start at a fixed point, the class icon on the HUD's anchor, where the
+-- seal's button already sits.
+-- TrayVariant(): "Column", "Line", or nil for the centred row (Bars, Globes,
+-- or an older class group).
+function E.TrayVariant()
     local p, classID = E.Profile(), E.ClassID and E.ClassID()
-    if not p or p.frameStyle ~= "Vertical" or p.tray == false or not classID then return false end
-    return installed(classID.." | Tray | Column | Seal")
+    if not p or not E.Minimal() or p.tray == false or not classID then return nil end
+    if p.frameStyle == "Vertical" and installed(classID.." | Tray | Column | Seal") then return "Column" end
+    if installed(classID.." | Tray | Line | Seal") then return "Line" end
+    return nil
 end
+function E.HasColumn() return E.TrayVariant() == "Column" end
 function E.RowSealID()
     local classID = E.ClassID and E.ClassID()
-    return classID and (classID.." | Tray | "..(E.HasColumn() and "Column" or "Row").." | Seal") or nil
+    return classID and (classID.." | Tray | "..(E.TrayVariant() or "Row").." | Seal") or nil
 end
 function E.HasRowSeal()
     local p = E.Profile()
@@ -336,12 +348,13 @@ function E.Gate(module, class)
         if E.Mini() then return false end
         module = "primary"
     end
-    if module == "trayColumn" then return E.Retracted() and E.HasColumn() end
+    if module == "trayColumn" then return E.Retracted() and E.TrayVariant() == "Column" end
+    if module == "trayLine" then return E.Retracted() and E.TrayVariant() == "Line" end
     if p[module] == false then return false end
     local mini = (module == "primary" or module == "suggest") and E.Mini()
     -- 0.8 retracted mode: while folded only the seal and its tray remain.
-    -- 0.14.34: the row, or in the Vertical style its column twin, never both.
-    if module == "tray" then return E.Retracted() and not E.HasColumn() end
+    -- 0.14.34: the row, or its column or line twin, never two of them.
+    if module == "tray" then return E.Retracted() and E.TrayVariant() == nil end
     if E.Retracted() and not mini and (module == "buffs" or module == "maintenance" or module == "trackedBars" or module == "suggest") then return false end
     if module == "motion" and not E.Decor() then return false end
     if module == "fx" and (not E.Decor() or (E.state and (not E.state.world or E.state.loading or E.state.hidden or preview
@@ -432,17 +445,14 @@ function E.PlaceHandle()
     -- A scaled button's anchor offsets are in its own units.
     handle:SetPoint("CENTER", UIParent, "CENTER", p.x/p.scale, p.y/p.scale+E.HandleY())
     -- 0.14.30: a smaller button on the Minimal style's half-size seal.
-    local side = E.Minimal() and E.MINIMAL.handle or 68
-    handle:SetSize(side, side)
-    -- 0.14.31: while folded in the Minimal style the seal is the tray row's
-    -- first icon, wherever the centred row puts it: the button covers it.
+    -- 0.14.35: while folded in the Minimal and Vertical styles the class
+    -- icon is the first icon of a line or column that starts on the HUD's
+    -- anchor, so the button stays here, at that icon's size.
     local rowSeal = E.Retracted() and E.HasRowSeal()
+    local side = E.Minimal() and E.MINIMAL.handle or 68
+    if rowSeal and E.TrayVariant() then side = E.TRAY_ICON end
+    handle:SetSize(side, side)
     local api = E.API()
-    local mark = rowSeal and api and api.GetRegion and api.GetRegion(E.RowSealID())
-    if type(mark) == "table" then
-        handle:ClearAllPoints()
-        handle:SetPoint("TOPLEFT", mark, "TOPLEFT"); handle:SetPoint("BOTTOMRIGHT", mark, "BOTTOMRIGHT")
-    end
     -- 0.14.26: the target distance rides on the lower part of the seal that
     -- shows (an ordinary text display, so moving it in combat is allowed).
     local id = api and api.GetRegion and E.DisplayID and E.DisplayID("Target distance")
@@ -812,9 +822,9 @@ function E.RefreshInstallCue(recheck)
         local has = function(id) return api and api.GetData and classID and type(api.GetData(id)) == "table" end
         -- The installed class group draws the icon in its row; only catch the mouse.
         local inRow = p.tray ~= false and has(classID.." | Tray | Row | Install")
-        -- 0.14.34: in the Vertical style the click area is the column's own
-        -- gear icon, wherever the column puts it.
-        local gear = inRow and E.HasColumn() and api.GetRegion and api.GetRegion(classID.." | Tray | Column | Install")
+        -- 0.14.35: beside the class icon in a line, under it in a column;
+        -- the strip never covers the class icon's own button.
+        local variant = inRow and E.TrayVariant()
         local x = (inRow or not has(classID) or p.tray == false) and 0 or E.INSTALL_CUE.side
         cueRing:SetShown(not inRow); cueArt:SetShown(not inRow); cueFrame:SetShown(not inRow)
         cue:SetSize(inRow and E.INSTALL_CUE.strip or E.INSTALL_CUE.size, E.INSTALL_CUE.size)
@@ -823,9 +833,16 @@ function E.RefreshInstallCue(recheck)
         local size = p.scale*tray
         cue:SetScale(size); cue:ClearAllPoints()
         cue:SetPoint("CENTER", UIParent, "CENTER", p.x/size + x, p.y/size + E.TrayY()/tray)
-        if type(gear) == "table" then
-            cue:SetScale(1); cue:ClearAllPoints()
-            cue:SetPoint("TOPLEFT", gear, "TOPLEFT"); cue:SetPoint("BOTTOMRIGHT", gear, "BOTTOMRIGHT")
+        if variant then
+            local c, half, gap = E.INSTALL_CUE, E.TRAY_ICON/2, 4
+            cue:ClearAllPoints()
+            if variant == "Column" then
+                cue:SetSize(c.size, c.strip)
+                cue:SetPoint("TOP", UIParent, "CENTER", p.x/size, p.y/size + (13 - half - gap)/tray)
+            else
+                cue:SetSize(c.strip, c.size)
+                cue:SetPoint("LEFT", UIParent, "CENTER", p.x/size + (half + gap)/tray, p.y/size + 13/tray)
+            end
         end
         E.installCueInRow = inRow == true
     end
@@ -876,8 +893,10 @@ function E.SetPeek(on)
     if on == (E.peeking == true) then return end
     -- 0.14.20 (user: "it shouldn't expand when mouse over if it stay folded").
     local p = E.Profile()
-    -- 0.14.31: nor with the seal in the tray row, which leaves when the HUD opens.
-    if on and (E.InCombat() or not E.state or E.state.open or not E.state.world or (p and p.stayFolded) or E.HasRowSeal()) then return end
+    -- 0.14.31: nor with the seal in an older class group's centred row, where
+    -- the button cannot follow it.
+    if on and (E.InCombat() or not E.state or E.state.open or not E.state.world or (p and p.stayFolded)
+        or (E.HasRowSeal() and not E.TrayVariant())) then return end
     E.peeking = on or nil
     rootAlpha()
     -- Peek opens like an inspection; leaving closes at once (no 5 s hold).
