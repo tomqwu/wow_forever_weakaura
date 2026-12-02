@@ -16,7 +16,7 @@ from catalog import (CLASSES, candidates, RANKS, PLANS, SCHOOLS, PREPARATION, EF
     HEATING_UP, FINGERS_OF_FROST, MISSILE_BARRAGE, MAELSTROM_WEAPON,
     HEALTH_COLOR, PET_HEALTH_COLOR, UNKNOWN_RESOURCE_COLOR, RESOURCE_STYLES)
 
-VERSION = "0.14.30"
+VERSION = "0.14.31"
 TITLE = "ForeverHUD"
 MEDIA = "Interface\\AddOns\\ForeverHUD\\Media\\"
 EVENTS = "PLAYER_ENTERING_WORLD PLAYER_REGEN_DISABLED PLAYER_REGEN_ENABLED PLAYER_TARGET_CHANGED UPDATE_SHAPESHIFT_FORM FOREVERHUD_UPDATE FA_OPTIONS_CLOSED"
@@ -271,6 +271,10 @@ RANGE_FAR_COLOR = '#9A9A9A'
 RANGE_HELLFIRE = 10
 RANGE_HELLFIRE_COLOR = '#B57CFF'
 TRAY_ICON = 34
+# 0.14.31: the Cozy Sleeping Bag's Well-Rested buff (experience bonus below
+# level 60). Same IDs as E.SLEEPING_BAG in Core.lua.
+SLEEPING_BAG_BUFF = 429959
+SLEEPING_BAG_ITEM = 211527
 # The native aura buttons' dark inner ring, copied on the ordinary tray icon.
 TRAY_RING = 3
 TRAY_RING_COLOR = [0.04, 0.03, 0.06, 1]
@@ -833,7 +837,7 @@ def generate():
         # HUD is folded and its tray shows (both gated by the companion).
         seal['triggers'][2]['trigger']['custom']=f'function() return ForeverHUD and ForeverHUD.Gate("art","{cls}") and not ForeverHUD.Retracted() or false end'
         big=texture(p,prefix+" | Seal | Retracted",frame,cls,"art","crest-"+cls.lower(),RETRACTED_SEAL,RETRACTED_SEAL,y=13)
-        big['triggers'][2]['trigger']['custom']=f'function() return ForeverHUD and ForeverHUD.Gate("art","{cls}") and ForeverHUD.Retracted() or false end'
+        big['triggers'][2]['trigger']['custom']=f'function() return ForeverHUD and ForeverHUD.Gate("art","{cls}") and ForeverHUD.Retracted() and not (ForeverHUD.RowSeal and ForeverHUD.RowSeal()) or false end'
         # 0.14.26 (user: "can we add a distance track ... e.g. hunter and
         # warlock range ... (safest)"): the distance to the target, on the
         # lower part of the seal, from ForeverAuras' native Range Check trigger
@@ -1025,6 +1029,18 @@ def generate():
             d['triggers'][2]['trigger']['custom']=(f'function() return ForeverHUD and ForeverHUD.Gate("{place}","{cls}") '
                 f'and ForeverHUD.Gate("fedMissing","{cls}") or false end')
             return d
+        def bag_reminder(name,parent,place,size):
+            # 0.14.31 (user: "sleeping bag not here?"): Well-Rested missing,
+            # native Show On Missing on the buff's spell ID, any caster.
+            # Module "bagMissing", on by default. The companion's BagWanted()
+            # keeps it to characters below level 60 who carry the bag.
+            trigger=aura_trigger([SLEEPING_BAG_BUFF]);trigger.update(nativeFilters={},secretShowOn='showOnMissing')
+            d=breathe(icon(p,name,parent,cls,'bagMissing',trigger,size,modern=True))
+            # A buff from an item is not a learned spell: no discovery entry.
+            p.eligibility.pop(name,None);d['load']['loadFlag']=f'FOREVERHUD_{cls}_bagMissing'
+            d['triggers'][2]['trigger']['custom']=(f'function() return ForeverHUD and ForeverHUD.BagWanted and ForeverHUD.Gate("{place}","{cls}") '
+                f'and ForeverHUD.Gate("bagMissing","{cls}") and ForeverHUD.BagWanted() or false end')
+            return d
         def class_reminder(name,parent,module,place,trigger,known,art,size):
             d=icon(p,name,parent,cls,module,trigger,size,known=known)
             d.update(iconSource=0,displayIcon='Interface\\Icons\\'+art,cooldown=False)
@@ -1059,6 +1075,7 @@ def generate():
             quiet_after_sacrifice(d)
             breathe_plain(d)
         well_fed_reminder(prefix+' | Well Fed missing',maintenance,'maintenance',24)
+        bag_reminder(prefix+' | Sleeping bag missing',maintenance,'maintenance',24)
         if cls=='WARRIOR':
             # Rend (damage) joins the centred DoT row over Health; Battle Shout
             # (a buff) joins the centred buff row over the resource bar.
@@ -1114,6 +1131,17 @@ def generate():
         # same style. The counter is an ordinary display, which ForeverAuras
         # chains into a screen-mode Modern Aura Group like the aura icons.
         row=tray+' | Row'; p.group(row,tray,cls,'tray',y=TRAY_ROW1_Y).update(CENTRED_FLOW,blizzardFlowSpacing=TRAY_SPACING)
+        # 0.14.31 (user: "icon can be smaller like similar size of buffs, maybe
+        # on the left side follows by the missing buffs on the right"): in the
+        # Minimal style the class seal is the row's first icon, the same size
+        # as the others, and the large folded seal gives way (RowSeal()).
+        # An ordinary icon like the shard counter; the companion puts its
+        # click button on it.
+        mark=icon(p,row+' | Seal',row,cls,'tray',p.always(),TRAY_ICON)
+        mark.update(iconSource=0,displayIcon=MEDIA+'crest-'+cls.lower(),cooldown=False,zoom=0)
+        mark['subRegions']=[sub for sub in mark['subRegions'] if sub.get('type')=='subbackground']
+        mark['triggers'][2]['trigger']['custom']=(f'function() return ForeverHUD and ForeverHUD.Gate("tray","{cls}") '
+            'and ForeverHUD.RowSeal and ForeverHUD.RowSeal() or false end')
         if c.get('extra')=='shards':
             # The carried reagent count on its own item icon (native Item Count).
             shards=icon(p,row+' | Soul Shards',row,cls,'tray',dict(type='item',event='Item Count',itemName=6265,
@@ -1158,6 +1186,7 @@ def generate():
         # Removes its own discovery entry, so the name-matched loop below
         # leaves its switch alone; the install cue stays last in the row.
         well_fed_reminder(f'{row} | Well Fed missing',row,'tray',TRAY_ICON)
+        bag_reminder(f'{row} | Sleeping bag missing',row,'tray',TRAY_ICON)
         # 0.13.5: the install cue is an icon in this row, not a line of its
         # own, so every notification sits on one horizontal line. It is an
         # ordinary icon like the shard counter; the companion only answers

@@ -27,7 +27,11 @@ function E.RefreshOptions()
         ..(p.school=='Auto' and E.selection and (' ('..E.L(E.selection.mode or 'Leveling')..')') or ''))
     panel.castChoice:SetText(E.L('Cast bar display')..': '..E.L(castLabels[p.castBarMode]))
     panel.cooldown:SetText(E.L('Cooldown layout')..': '..E.L(p.cooldownLayout))
-    panel.frameStyle:SetText(E.L('Frame style')..': '..E.L(p.frameStyle))
+    panel.frameStyle:SetText(E.L('Frame style')..': '..E.L(p.frameStyle)..'  ▼')
+    -- The open list marks the current style.
+    for style, option in pairs(panel.frameStyleOptions or {}) do
+        option:SetText((style == p.frameStyle and '• ' or '')..E.L(style))
+    end
     panel.language:SetText('Language / 语言: '..(languageNames[ForeverHUDDB.language] or E.L('Auto')))
     panel.swing:SetText(E.L('Swing mode')..': '..E.L(p.swingMode))
     panel.swing:SetShown(E.class=='WARRIOR')
@@ -60,7 +64,7 @@ local categories = {
     {key='Layout', icon='Interface\\Icons\\INV_Misc_Map_01', text='Size, opacity and position. Drag the center seal to move it while unlocked.'},
     {key='Minimap', icon='Interface\\Icons\\INV_Misc_Spyglass_03', text='The ForeverHUD minimap button and its tray of other addons\' buttons.'},
 }
-local reminderKeys = {upkeep=true, imbue=true, oil=true, petMissing=true, fedMissing=true, alerts=true}
+local reminderKeys = {upkeep=true, imbue=true, oil=true, petMissing=true, fedMissing=true, bagMissing=true, alerts=true}
 local function build()
     local p = CreateFrame("Frame", "ForeverHUDOptions", UIParent, "BackdropTemplate")
     p:SetSize(W, H); p:SetPoint("CENTER"); p:SetFrameStrata("DIALOG")
@@ -180,15 +184,28 @@ local function build()
     end
     group(p.sections.Display, "HUD modules", -150)
     local below = grid(p.sections.Display, display, -176)
-    -- 0.14.6: the frame style, per class; the button steps through
-    -- E.FRAME_STYLES (0.14.30: Bars, Globes, Minimal).
+    -- 0.14.6: the frame style, per class. 0.14.31 (user: "theme should be
+    -- drop down with list of themes"): the button opens a list of
+    -- E.FRAME_STYLES; choosing one sets it and closes the list. Plain
+    -- buttons, not UIDropDownMenu, so nothing here can taint the game menus.
     group(p.sections.Display, "Frame style", below - 8)
+    local list = CreateFrame("Frame", nil, p.sections.Display, "BackdropTemplate")
+    list:SetSize(240, 8 + 26 * #E.FRAME_STYLES); list:SetPoint("TOPLEFT", CX, below - 36 - 28)
+    list:SetFrameStrata("DIALOG")
+    list:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8", edgeFile="Interface\\Buttons\\WHITE8X8", edgeSize=1})
+    list:SetBackdropColor(0.06, 0.04, 0.1, 0.96); list:SetBackdropBorderColor(0.36, 0.26, 0.52, 1)
+    list:Hide()
+    p.frameStyleList, p.frameStyleOptions = list, {}
+    for index, style in ipairs(E.FRAME_STYLES) do
+        local option = CreateFrame("Button", nil, list, "UIPanelButtonTemplate")
+        option:SetSize(232, 24); option:SetPoint("TOPLEFT", 4, -4 - (index - 1) * 26)
+        option:SetScript("OnClick", function()
+            list:Hide(); E.Set('frameStyle', style); E.RefreshOptions()
+        end)
+        p.frameStyleOptions[style] = option
+    end
     p.frameStyle = wide(p.sections.Display, CX, below - 36, 240, nil, function()
-        local current, nextStyle = E.Profile().frameStyle, E.FRAME_STYLES[1]
-        for index, style in ipairs(E.FRAME_STYLES) do
-            if style == current then nextStyle = E.FRAME_STYLES[index % #E.FRAME_STYLES + 1] end
-        end
-        E.Set('frameStyle', nextStyle); E.RefreshOptions()
+        list:SetShown(not list:IsShown())
     end)
     group(p.sections.Reminders, "Reminders and alerts", -150)
     grid(p.sections.Reminders, reminders, -176)

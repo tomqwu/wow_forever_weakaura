@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.31 — 2026-12-01 (prerelease)
+
+User: "sleeping bag not here?", "minimulism one icon can be smaller like similar size of buffs, maybe on the left side follows by the missing buffs on the right" and "theme should be drop down with list of themes".
+
+- **Sleeping bag reminder.** A breathing icon shows in the folded tray and the upkeep row while the Cozy Sleeping Bag's Well-Rested buff is missing. Only below level 60 and while you carry the bag. **Settings → Reminders → Sleeping bag reminder**, on by default.
+- **Minimal style, one row.** While folded, the class seal is the same size as the tray icons (24 px) and is the first icon of their row; shards and reminders follow to its right. Click, Shift-click and Ctrl-drag work on the small seal. Hovering it no longer opens the preview.
+- **Frame style drop-down.** **Settings → Display → Frame style** opens a list of Bars, Globes and Minimal instead of stepping through them.
+- Choose **Update Auras** in `/fa` for your class. Until then the Minimal style keeps the half-size seal above the row, and the sleeping bag reminder does not show.
+
 ## 0.14.30 — 2026-12-01 (prerelease)
 
 User (screenshot of the folded seal and tray): "can icon smaller? maybe a minimism theme, so now you have 3 total theme".

@@ -87,6 +87,21 @@ check(E.Profile().x==0 and E.Profile().primary,"New class gets own defaults")
 check(E.Profile().imbue==false and E.Profile().oil==false and E.Profile().petMissing==false and E.Profile().fedMissing==false,"A Mage gets no weapon, pet or Well Fed reminder by default")
 E.Set("fedMissing",true);check(E.Profile().fedMissing==true and flags.FOREVERHUD_MAGE_fedMissing,"The Well Fed reminder can be turned on")
 E.Set("fedMissing",false)
+-- 0.14.31: the sleeping bag (Well-Rested) reminder is on by default, for
+-- characters below level 60 who carry the Cozy Sleeping Bag.
+do
+    local level,bags=23,1
+    local oldLevel,oldCount,oldItem=UnitLevel,GetItemCount,C_Item
+    UnitLevel=function()return level end;C_Item=nil;GetItemCount=function(id)return id==211527 and bags or 0 end
+    check(E.Profile().bagMissing==true and flags.FOREVERHUD_MAGE_bagMissing and E.BagWanted(),"The sleeping bag reminder is on for a level 23 with the bag")
+    bags=0;check(not E.BagWanted(),"No bag, no reminder")
+    bags=1;level=60;check(not E.BagWanted(),"Level 60 gets no reminder")
+    level=59;C_Item={GetItemCount=function(id)return id==211527 and 2 or 0 end};check(E.BagWanted(),"The newer item-count API is used when present")
+    UnitLevel=function()return nil end;check(not E.BagWanted(),"An unreadable level shows nothing")
+    E.Set("bagMissing",false);check(not flags.FOREVERHUD_MAGE_bagMissing and not E.Gate("bagMissing","MAGE"),"The sleeping bag reminder can be turned off")
+    E.Set("bagMissing",true)
+    UnitLevel,GetItemCount,C_Item=oldLevel,oldCount,oldItem
+end
 check(not flags.FOREVERHUD_MAGE_oil,"An off reminder stays unloaded")
 class="ROGUE";E.InitDB();E.Notify()
 check(E.Profile().oil==true and E.Profile().imbue==false and flags.FOREVERHUD_ROGUE_oil,"Rogue poison reminder is on by default")
@@ -276,7 +291,7 @@ local oldParent=standalone.parent
 InCombatLockdown=function()return true end;E.ApplyLayout()
 check(E.pending and standalone.parent==oldParent,'Standalone ancestry changes defer in combat')
 InCombatLockdown=function()return false end
-check(E.version=='0.3.2' and E.importAPI==2 and E.releaseVersion=='0.14.30','Legacy v0.3.2 bridge and independent class import API remain compatible')
+check(E.version=='0.3.2' and E.importAPI==2 and E.releaseVersion=='0.14.31','Legacy v0.3.2 bridge and independent class import API remain compatible')
 local legacy=assert(loadstring('return function()return ForeverHUD and ForeverHUD.version=="0.3.2" and ForeverHUD.Gate("base","WARLOCK") or false end'))()
 check(legacy()==true,'An existing v0.3.2 class gate still works with the new companion')
 local importing=true

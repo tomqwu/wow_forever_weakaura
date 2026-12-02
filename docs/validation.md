@@ -1,6 +1,15 @@
-# Validation for 0.14.30
+# Validation for 0.14.31
 
 Sections below 0.4.0 describe releases made under the Eclipse name and keep the names those releases used.
+
+## 0.14.31 (prerelease) — sleeping bag reminder, one-row Minimal, style drop-down
+
+- **Requests:** "sleeping bag not here?" (screenshot of the tray: shards, a weapon reminder, Well Fed); "minimulism one icon can be smaller like similar size of buffs, maybe on the left side follows by the missing buffs on the right"; "theme should be drop down with list of themes".
+- **Sleeping bag reminder:** two displays per class (`Sleeping bag missing` in the upkeep row, `Tray | Row | Sleeping bag missing` in the tray), native Aura trigger on spell 429959 (Well-Rested) with Show On Missing, any caster, module `bagMissing` (on by default). Their gate also calls `E.BagWanted()`: player level below 60 and at least one item 211527 (Cozy Sleeping Bag) in the bags. The buff state is never inferred. The spell and item IDs were read from other addons installed in the user's client, not confirmed against the client itself.
+- **Minimal row seal:** each class tray row gets a first child, `Tray | Row | Seal`, an ordinary 34 px icon with the class crest and no frame, gated by `E.RowSeal()` (Minimal style). The large folded seal's gate excludes that case. When the installed class group has the icon (`E.HasRowSeal()`), the companion puts the 70% row at y=13, anchors the click button to the row seal's region, moves the target distance above the row, puts the Stay folded wing 4 px above the row with suggestions above it, and disables the hover preview. An older class group keeps the 0.14.30 layout.
+- **Drop-down:** the Frame style button toggles a list of `E.FRAME_STYLES` built from plain buttons (no `UIDropDownMenu`); the current style is marked.
+- **Tests:** `tests/test_pack.py` (`test_sleeping_bag_reminder`, row seal checks in `test_retracted_seal_and_tray`), `tests/core.lua` (`BagWanted`, the module switch), `tests/selection.lua` and `tests/state.lua` (row seal layout, button, distance, no hover preview), `tests/options.lua` (drop-down). Mock client only.
+- **Not yet checked in game:** whether ForeverAuras chains the ordinary seal icon first in the row; whether the click button tracks the row seal as the row's icon count changes, and in combat; how the crest reads at 24 px; whether 429959 is the buff the bag gives on this client; and the drop-down's look.
 
 ## 0.14.30 (prerelease) — Minimal frame style
 

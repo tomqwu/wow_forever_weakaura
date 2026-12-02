@@ -23,10 +23,17 @@ for _,schools in pairs(E.schools)do for _,name in ipairs(schools)do check(E.L(na
 E.panel.cooldown.scripts.OnClick();check(E.Profile().cooldownLayout=='Class plan' and E.panel.cooldown.text:find('职业方案',1,true),'Cooldown layout has a localized independent control')
 -- 0.14.6: the Display page's frame style button flips Bars and Globes; /fhud style sets it.
 check(E.panel.frameStyle.text:find('条形',1,true),'Frame style shows the localized current style')
-E.panel.frameStyle.scripts.OnClick();check(E.Profile().frameStyle=='Globes' and E.panel.frameStyle.text:find('球形',1,true),'Frame style button switches to Globes')
--- 0.14.30: a third style, Minimal.
-E.panel.frameStyle.scripts.OnClick();check(E.Profile().frameStyle=='Minimal' and E.panel.frameStyle.text:find('极简',1,true),'then to Minimal')
-E.panel.frameStyle.scripts.OnClick();check(E.Profile().frameStyle=='Bars','and back to Bars')
+-- 0.14.31: the button opens a list of the three styles; choosing one sets it and closes the list.
+do
+    local list,options=E.panel.frameStyleList,E.panel.frameStyleOptions
+    check(not list:IsShown() and options.Bars and options.Globes and options.Minimal and E.panel.frameStyle.text:find('▼',1,true),'Frame style is a closed drop-down of three styles')
+    E.panel.frameStyle.scripts.OnClick();check(list:IsShown() and E.Profile().frameStyle=='Bars','Clicking the button only opens the list')
+    check(options.Bars.text:find('•',1,true) and not options.Globes.text:find('•',1,true) and options.Minimal.text:find('极简',1,true),'The list marks the current style and is localized')
+    options.Globes.scripts.OnClick();check(not list:IsShown() and E.Profile().frameStyle=='Globes' and E.panel.frameStyle.text:find('球形',1,true),'Choosing Globes sets it and closes the list')
+    E.panel.frameStyle.scripts.OnClick();options.Minimal.scripts.OnClick();check(E.Profile().frameStyle=='Minimal' and options.Minimal.text:find('•',1,true),'Choosing Minimal')
+    E.panel.frameStyle.scripts.OnClick();E.panel.frameStyle.scripts.OnClick();check(not list:IsShown() and E.Profile().frameStyle=='Minimal','A second click closes the list without a change')
+    E.panel.frameStyle.scripts.OnClick();options.Bars.scripts.OnClick();check(E.Profile().frameStyle=='Bars','and back to Bars')
+end
 SlashCmdList.FOREVERHUD('style minimal');check(E.Profile().frameStyle=='Minimal','/fhud style minimal')
 SlashCmdList.FOREVERHUD('style globes');check(E.Profile().frameStyle=='Globes','/fhud style globes')
 SlashCmdList.FOREVERHUD('style bars');check(E.Profile().frameStyle=='Bars','/fhud style bars')

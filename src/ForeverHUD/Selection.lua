@@ -300,6 +300,11 @@ function S.ApplyLayout()
     local minimal=E.Minimal and E.Minimal() or false
     local sealScale=minimal and E.MINIMAL.seal or 1
     local edge=minimal and E.FOLDED_SEAL*sealScale/2+6 or S.MINI_EDGE
+    -- 0.14.31: with the seal in the tray row (one line of small icons), the
+    -- mini wing sits 4 px above that row and the suggestions 4 px above it.
+    local rowSeal=E.HasRowSeal and E.HasRowSeal() or false
+    local miniY=S.MINI_Y
+    if rowSeal then edge=2;miniY=S.SEAL_BARS+E.TRAY_ICON*E.TrayScale()/2+4+S.ICON*S.MINI_SCALE/2 end
     for id,position in pairs(S.positions) do
         local region=api.GetRegion(id)
         -- Ordinary spell displays only, never root ancestry or native aura
@@ -313,7 +318,7 @@ function S.ApplyLayout()
             size=S.MINI_SCALE
             local sign=position.x<0 and -1 or 1
             x=sign*(edge+S.ICON*size/2+(math.abs(position.x)-S.WING_X)*size)/size
-            y=(S.MINI_Y-S.PRIMARY_Y)/size
+            y=(miniY-S.PRIMARY_Y)/size
         else x,y=x/size,y/size end
         if region and region.SetOffset then
             if not combat then scale(region,size) end
@@ -350,6 +355,7 @@ function S.ApplyLayout()
                 local size=S.MINI_SUGGEST_SCALE
                 scale(row,size)
                 local y=minimal and S.SEAL_BARS+E.FOLDED_SEAL*sealScale/2+4+S.SUGGEST_HALF or S.MINI_SUGGEST_Y
+                if rowSeal then y=miniY+S.ICON*S.MINI_SCALE/2+4+S.SUGGEST_HALF end
                 row:SetOffset(S.MINI_SUGGEST_LEAD/size-S.SUGGEST_HALF,y/size)
                 S.suggestMoved=true
             else
