@@ -10,7 +10,7 @@ sys.path.insert(0,str(ROOT/'scripts'))
 sys.path.insert(0,str(ROOT/'src'))
 from build import generate, class_import, TITLE, UTF8, PRIMARY_Y, VERSION, CORE, CORE_ID, ART_STRATA, owner_of, root_id, SUGGESTIONS
 from catalog import CLASSES, HEALTH_COLOR, PET_HEALTH_COLOR, UNKNOWN_RESOURCE_COLOR, RESOURCE_STYLES
-from build import rgba
+from build import rgba, SLEEPING_BAG_BUFF, SLEEPING_BAG_ITEM, MEDIA, TRAY_ICON
 
 def sections(c):
     """Class sections in draw order; Resources only for a pet or class extra."""
@@ -119,7 +119,7 @@ class PackTests(unittest.TestCase):
             t=d['triggers'][1]['trigger']
             self.assertEqual(t['auraTracking'],'native')
             self.assertIn(t['secretShowOn'],('showOnActive','showOnMissing'))
-            self.assertEqual(t['nativeFilters'],{} if 'Battle Shout missing' in d['id'] or 'Battle Shout expiring' in d['id'] or ' | Upkeep' in d['id'] or d['id'].endswith(' | Well Fed missing') else {'PLAYER':True})
+            self.assertEqual(t['nativeFilters'],{} if 'Battle Shout missing' in d['id'] or 'Battle Shout expiring' in d['id'] or ' | Upkeep' in d['id'] or d['id'].endswith((' | Well Fed missing',' | Sleeping bag missing')) else {'PLAYER':True})
             self.assertTrue(t['auraRankSpellIDs'])
             self.assertEqual(d['blizzardAuraDisplay']['maxIcons'],1)
             self.assertEqual(d['triggers']['secretFallback'],'none')
@@ -421,7 +421,7 @@ class PackTests(unittest.TestCase):
                 d=by_id[id]
                 # 0.13.10: weapon reminders follow their own switch (imbue/oil);
                 # their gate adds the tray's.
-                module='(imbue|oil)' if ' | Weapon reminder | ' in id else 'petMissing' if id.endswith(' | Pet missing') else 'fedMissing' if id.endswith(' | Well Fed missing') else 'tray'
+                module='(imbue|oil)' if ' | Weapon reminder | ' in id else 'petMissing' if id.endswith(' | Pet missing') else 'fedMissing' if id.endswith(' | Well Fed missing') else 'bagMissing' if id.endswith(' | Sleeping bag missing') else 'tray'
                 self.assertRegex(d['load']['loadFlag'],f'^FOREVERHUD_{cls}_{module}',id)
                 gate=d['triggers'][max(k for k in d['triggers'] if isinstance(k,int))]['trigger'].get('custom','')
                 if 'controlledChildren' not in d: self.assertIn('Gate("tray"',gate,id)
@@ -455,7 +455,18 @@ class PackTests(unittest.TestCase):
             sizes={by_id[id]['width'] for id in row['controlledChildren']}
             self.assertEqual(len(sizes),1,'Same icon size across the row')
         shards=by_id['ForeverHUD | Warlock | Tray | Row | Soul Shards']
-        self.assertEqual(by_id['ForeverHUD | Warlock | Tray | Row']['controlledChildren'][0],shards['id'],'The counter leads the row')
+        self.assertEqual(by_id['ForeverHUD | Warlock | Tray | Row']['controlledChildren'][:2],['ForeverHUD | Warlock | Tray | Row | Seal',shards['id']],'The row seal, then the counter, lead the row')
+        # 0.14.31: the Minimal style's seal is the row's first icon, the same
+        # size as the rest, and the large folded seal gives way to it.
+        for cls,c in CLASSES.items():
+            prefix=f"ForeverHUD | {c['name']}"
+            mark=by_id[prefix+' | Tray | Row | Seal']
+            self.assertEqual(by_id[prefix+' | Tray | Row']['controlledChildren'][0],mark['id'])
+            self.assertEqual((mark['width'],mark['displayIcon'],mark['iconSource'],mark['zoom'],mark['cooldown']),(TRAY_ICON,MEDIA+'crest-'+cls.lower(),0,0,False))
+            self.assertEqual([s['type'] for s in mark['subRegions']],['subbackground'],'A bare emblem: no frame, no text')
+            self.assertIn(f'Gate("tray","{cls}") and ForeverHUD.RowSeal and ForeverHUD.RowSeal()',mark['triggers'][2]['trigger']['custom'])
+            self.assertNotIn(mark['id'],self.eligibility)
+            self.assertIn('ForeverHUD.Retracted() and not (ForeverHUD.RowSeal and ForeverHUD.RowSeal())',by_id[prefix+' | Seal | Retracted']['triggers'][2]['trigger']['custom'])
         texts={s['text_text']:s['text_visible'] for s in shards['subRegions'] if s['type']=='subtext'}
         self.assertEqual(texts,{'%p':False,'%s':True},'One count, in the corner')
         # 0.9.3: the native buttons' dark inner ring, under the frame.
@@ -815,6 +826,24 @@ class PackTests(unittest.TestCase):
                 self.assertNotIn(id,self.eligibility,id)
                 self.assertIn(f'Gate("{place}","{cls}") and ForeverHUD.Gate("fedMissing","{cls}")',d['triggers'][2]['trigger']['custom'],id)
                 self.assertEqual(d['blizzardAuraDisplay']['auraMain']['type'],'pulse',id)
+
+    def test_sleeping_bag_reminder(self):
+        # 0.14.31: Well-Rested missing (Cozy Sleeping Bag), every class, in the
+        # upkeep row and the folded tray; the companion limits it to
+        # characters below 60 who carry the bag.
+        by_id={d['id']:d for d in self.regions}
+        self.assertEqual((SLEEPING_BAG_BUFF,SLEEPING_BAG_ITEM),(429959,211527))
+        for cls,c in CLASSES.items():
+            for id,place in ((f"ForeverHUD | {c['name']} | Sleeping bag missing",'maintenance'),(f"ForeverHUD | {c['name']} | Tray | Row | Sleeping bag missing",'tray')):
+                d=by_id[id];t=d['triggers'][1]['trigger']
+                self.assertEqual((t['auraRankSpellIDs'],t['secretShowOn'],t['nativeFilters']),([429959],'showOnMissing',{}),id)
+                self.assertEqual(d['load']['loadFlag'],f'FOREVERHUD_{cls}_bagMissing',id)
+                self.assertNotIn(id,self.eligibility,id)
+                gate=d['triggers'][2]['trigger']['custom']
+                self.assertIn(f'Gate("{place}","{cls}") and ForeverHUD.Gate("bagMissing","{cls}") and ForeverHUD.BagWanted()',gate,id)
+                self.assertEqual(d['blizzardAuraDisplay']['auraMain']['type'],'pulse',id)
+            row=by_id[f"ForeverHUD | {c['name']} | Tray | Row"]['controlledChildren']
+            self.assertEqual([id.split(' | ')[-1] for id in row[-3:]],['Well Fed missing','Sleeping bag missing','Install'],'The install cue stays last')
 
     def test_pet_missing_reminder(self):
         # 0.13.12: native Conditions trigger, no living pet and not mounted.

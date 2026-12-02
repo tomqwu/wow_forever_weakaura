@@ -184,7 +184,17 @@ do
     -- 0.14.30: on the Minimal style's half-size seal the text sits half as low.
     p.frameStyle='Minimal';E.PlaceHandle()
     check(root.y==13-31*0.5,'Minimal: the target distance stays on the small seal')
+    -- 0.14.31: with the seal in the tray row, the folded button covers that
+    -- icon, the distance sits above the row, and hovering opens no ghost.
+    ForeverAuras.GetData=function(id)return id:find(' | Tray | Row | Seal',1,true) and {id=id} or nil end
+    E.PlaceHandle()
+    check(E.HasRowSeal() and E.handle.point[1]=='BOTTOMRIGHT' and E.handle.point[2]==root,'Minimal: the button covers the row seal')
+    check(math.abs(root.y-(13+34*0.7/2+10))<1e-9,'Minimal: the target distance sits above the row')
+    E.Hover(true);check(not E.peeking and not S.open,'Minimal row seal: no hover ghost')
+    E.Hover(false)
+    ForeverAuras.GetData=function()return nil end
     p.frameStyle='Bars';E.PlaceHandle()
+    check(E.handle.point[1]=='CENTER' and handleY()==13,'Bars puts the button back on the centre seal')
     check(E.RangeText(28,30)=='28-30 yd' and E.RangeText(40,999)=='40+ yd' and E.RangeText(nil,nil)=='' and E.RangeText(5.0,8)=='5-8 yd',
         'Distance text: min-max yards, or N+ past the last known range')
     check(E.RangeText(8,10,10):match('^%S.* 8%-10 yd$') and E.RangeText(8,10,10)~='8-10 yd' and E.RangeText(10,15,10)=='10-15 yd',

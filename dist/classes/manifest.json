@@ -1,5 +1,5 @@
 {
-  "version": "0.14.30",
+  "version": "0.14.31",
   "imports": [
     {
       "classToken": "CORE",
@@ -7,129 +7,129 @@
       "file": "ForeverHUD-Core.txt",
       "characters": 7446,
       "bytes": 7447,
-      "sha256": "f82ca44e33baa19919531c2278abe1c14928894fb1dff1dc45298d53dac108ad",
+      "sha256": "5f1b04505f8972400333eaf747a98e10921b3abae464309a5ad2217dd7114cf9",
       "displays": 20,
       "rootID": "ForeverHUD | Core",
       "rootUID": "b3ddbb53d03",
       "updateSlug": "forever-hud-core",
-      "updateBuild": 1430
+      "updateBuild": 1431
     },
     {
       "classToken": "WARLOCK",
       "name": "Warlock",
       "file": "ForeverHUD-Warlock.txt",
-      "characters": 19921,
-      "bytes": 19922,
-      "sha256": "c0dac7654a3c17f1fed8ebbae3277adabbb2db2da67de3008f421d47421b4c40",
-      "displays": 168,
+      "characters": 20226,
+      "bytes": 20227,
+      "sha256": "aafa6a3930c5504d3c4c368f3bc7d630632aefa06d65c82640c0944c0113d742",
+      "displays": 171,
       "rootID": "ForeverHUD | Warlock",
       "rootUID": "465a303d63e",
       "updateSlug": "forever-hud-warlock",
-      "updateBuild": 1430
+      "updateBuild": 1431
     },
     {
       "classToken": "WARRIOR",
       "name": "Warrior",
       "file": "ForeverHUD-Warrior.txt",
-      "characters": 20013,
-      "bytes": 20014,
-      "sha256": "a132c303aa16fedb461d51611f76e5186c273e3c39954ae9c356866b962ec253",
-      "displays": 189,
+      "characters": 20346,
+      "bytes": 20347,
+      "sha256": "d2a72a22cd00855124feb651f802d3001b7ddb883ac9ef9cdea12ce1b78b544b",
+      "displays": 192,
       "rootID": "ForeverHUD | Warrior",
       "rootUID": "15eff965efa",
       "updateSlug": "forever-hud-warrior",
-      "updateBuild": 1430
+      "updateBuild": 1431
     },
     {
       "classToken": "MAGE",
       "name": "Mage",
       "file": "ForeverHUD-Mage.txt",
-      "characters": 14993,
-      "bytes": 14994,
-      "sha256": "f81f1ce0e019511163a07194c00152d8364876c97e4495b54044c3f4e9fddcde",
-      "displays": 123,
+      "characters": 15334,
+      "bytes": 15335,
+      "sha256": "f850d53b13953eb258260e574c0e2e7c94135ad8825011ea5b6e55cc9e2d839e",
+      "displays": 126,
       "rootID": "ForeverHUD | Mage",
       "rootUID": "557975edb26",
       "updateSlug": "forever-hud-mage",
-      "updateBuild": 1430
+      "updateBuild": 1431
     },
     {
       "classToken": "PRIEST",
       "name": "Priest",
       "file": "ForeverHUD-Priest.txt",
-      "characters": 14896,
-      "bytes": 14897,
-      "sha256": "e43c62ec29e00b3afa34d920bffc54fa73870e91a19e49122381eaa401841e8e",
-      "displays": 122,
+      "characters": 15230,
+      "bytes": 15231,
+      "sha256": "2f2433c265c2d7e3514211c5c562360a30a4b4ae29c4025175877ae556207607",
+      "displays": 125,
       "rootID": "ForeverHUD | Priest",
       "rootUID": "768d7852378",
       "updateSlug": "forever-hud-priest",
-      "updateBuild": 1430
+      "updateBuild": 1431
     },
     {
       "classToken": "ROGUE",
       "name": "Rogue",
       "file": "ForeverHUD-Rogue.txt",
-      "characters": 15122,
-      "bytes": 15123,
-      "sha256": "6f7b0009c232fc9b3ed9a6800b943c04181d0c08a4470e93ae69a9cafa47dcd8",
-      "displays": 123,
+      "characters": 15424,
+      "bytes": 15425,
+      "sha256": "9a11ba524c1c3862562a0739485e9809d833b5c447b16e86deb834de2e31af25",
+      "displays": 126,
       "rootID": "ForeverHUD | Rogue",
       "rootUID": "4b89d664c82",
       "updateSlug": "forever-hud-rogue",
-      "updateBuild": 1430
+      "updateBuild": 1431
     },
     {
       "classToken": "DRUID",
       "name": "Druid",
       "file": "ForeverHUD-Druid.txt",
-      "characters": 16626,
-      "bytes": 16627,
-      "sha256": "fa3b80081b756391021369fcc2defd0c4213aeee2e63a64d2f65b864d642cf1d",
-      "displays": 137,
+      "characters": 16937,
+      "bytes": 16938,
+      "sha256": "ebb2b2f8271fbb3053da2f4bdbc50706f5142007f2a6b58a8f9f61f229bcb8b6",
+      "displays": 140,
       "rootID": "ForeverHUD | Druid",
       "rootUID": "b5fbb718ee2",
       "updateSlug": "forever-hud-druid",
-      "updateBuild": 1430
+      "updateBuild": 1431
     },
     {
       "classToken": "HUNTER",
       "name": "Hunter",
       "file": "ForeverHUD-Hunter.txt",
-      "characters": 17380,
-      "bytes": 17381,
-      "sha256": "329638417ed6cfa4f541c397176344da1f22400816f960c76a2703fe6c95658e",
-      "displays": 139,
+      "characters": 17666,
+      "bytes": 17667,
+      "sha256": "f01412f8a7e1fb888e83067fed10249af71b52023163403d0765ea8daaf29b28",
+      "displays": 142,
       "rootID": "ForeverHUD | Hunter",
       "rootUID": "db9e01c7897",
       "updateSlug": "forever-hud-hunter",
-      "updateBuild": 1430
+      "updateBuild": 1431
     },
     {
       "classToken": "SHAMAN",
       "name": "Shaman",
       "file": "ForeverHUD-Shaman.txt",
-      "characters": 15081,
-      "bytes": 15082,
-      "sha256": "0533c2534137723c311ad27a330dfac53a08f799689f6d8c45b9b3cebfe65b56",
-      "displays": 120,
+      "characters": 15380,
+      "bytes": 15381,
+      "sha256": "3d8b76741f63fc2c82ea31df3323a03d76bf231de4e5e57c2dd62e417a5a1ed0",
+      "displays": 123,
       "rootID": "ForeverHUD | Shaman",
       "rootUID": "d73c5f4d161",
       "updateSlug": "forever-hud-shaman",
-      "updateBuild": 1430
+      "updateBuild": 1431
     },
     {
       "classToken": "PALADIN",
       "name": "Paladin",
       "file": "ForeverHUD-Paladin.txt",
-      "characters": 14509,
-      "bytes": 14510,
-      "sha256": "9e20fe07310e68f3e6b5386e5cfd0fff8ad9e634f35edce71d46da32cea66f3e",
-      "displays": 120,
+      "characters": 14797,
+      "bytes": 14798,
+      "sha256": "7cff34ab5200a5a99ce83081e26851fd5886b158578fb214ed86bef88bb5aa0e",
+      "displays": 123,
       "rootID": "ForeverHUD | Paladin",
       "rootUID": "316a43069bc",
       "updateSlug": "forever-hud-paladin",
-      "updateBuild": 1430
+      "updateBuild": 1431
     }
   ]
 }

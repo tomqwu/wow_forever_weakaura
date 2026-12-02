@@ -5,7 +5,7 @@ ForeverHUD = E
 -- v0.3.2 strings compare this field literally. Preserve that bridge while
 -- allowing class imports to update independently with this compatible helper.
 E.version = "0.3.2"
-E.releaseVersion = "0.14.30"
+E.releaseVersion = "0.14.31"
 E.importAPI = 2
 E.rootID = "ForeverHUD"
 -- Since 0.5.0 displays every class shares live in one Core group; each class
@@ -33,7 +33,7 @@ local defaults = {
     alerts=true,
     resources=true, primary=true, utility=true, dots=true, buffs=true, maintenance=true, trackedBars=false,
     cast=false, pet=true, art=true, motion=true, nameplates=false,
-    tray=true, suggest=true, range=true, upkeep=true,
+    tray=true, suggest=true, range=true, upkeep=true, bagMissing=true,
     -- 0.14.6: "Bars" (the sculpted bar chassis) or "Globes" (round health
     -- and resource globes either side of a band). 0.14.30: "Minimal" (plain
     -- bars, small seal and icons, no painted frame).
@@ -58,8 +58,47 @@ function E.Minimal()
 end
 function E.SealScale() return E.Minimal() and E.MINIMAL.seal or 1 end
 function E.TrayScale() return E.Minimal() and E.MINIMAL.tray or 1 end
--- The tray row's centre: 4 px under the folded seal's art.
-function E.TrayY() return 13 - E.FOLDED_SEAL*E.SealScale()/2 - 4 - E.TRAY_ICON*E.TrayScale()/2 end
+-- 0.14.31 (user: "icon can be smaller like similar size of buffs, maybe on
+-- the left side follows by the missing buffs on the right"): class groups
+-- from 0.14.31 carry the seal as the tray row's first icon. In the Minimal
+-- style it replaces the large folded seal, and the row moves up onto the
+-- seal's line. RowSeal() is the import's gate; HasRowSeal() also checks that
+-- the installed class group has the icon (an older group keeps the half-size
+-- seal above the row).
+function E.RowSeal() return E.Minimal() end
+function E.RowSealID()
+    local classID = E.ClassID and E.ClassID()
+    return classID and (classID.." | Tray | Row | Seal") or nil
+end
+function E.HasRowSeal()
+    local p, api, id = E.Profile(), E.API and E.API(), E.RowSealID()
+    if not p or p.frameStyle ~= "Minimal" or p.tray == false or not api or not api.GetData or not id then return false end
+    local ok, data = pcall(api.GetData, id)
+    return ok and type(data) == "table" and data.id == id
+end
+-- The tray row's centre: 4 px under the folded seal's art, or on the seal's
+-- own line when the seal is in the row.
+function E.TrayY()
+    if E.HasRowSeal() then return 13 end
+    return 13 - E.FOLDED_SEAL*E.SealScale()/2 - 4 - E.TRAY_ICON*E.TrayScale()/2
+end
+-- 0.14.31 (user: "sleeping bag not here?"): the Well-Rested reminder is for
+-- characters below level 60 who carry the Cozy Sleeping Bag. Whether the buff
+-- is up is ForeverAuras' native Show On Missing; this only reads the level
+-- and the bag count. Matches SLEEPING_BAG_* in scripts/build.py.
+E.SLEEPING_BAG = {buff=429959, item=211527, level=60}
+function E.BagWanted()
+    -- Unreadable (restricted) or missing values show nothing.
+    local function read(fn, ...)
+        if type(fn) ~= "function" then return nil end
+        local ok, value = pcall(fn, ...)
+        if ok and type(value) == "number" and not (issecretvalue and issecretvalue(value)) then return value end
+    end
+    local level = read(UnitLevel, "player")
+    if not level or level >= E.SLEEPING_BAG.level then return false end
+    local owned = read(C_Item and C_Item.GetItemCount or GetItemCount, E.SLEEPING_BAG.item)
+    return owned ~= nil and owned > 0
+end
 -- Painted frame, runes and effects: Artwork on, and not the Minimal style.
 function E.Decor()
     local p = E.Profile()
@@ -370,12 +409,23 @@ function E.PlaceHandle()
     -- 0.14.30: a smaller button on the Minimal style's half-size seal.
     local side = E.Minimal() and E.MINIMAL.handle or 68
     handle:SetSize(side, side)
+    -- 0.14.31: while folded in the Minimal style the seal is the tray row's
+    -- first icon, wherever the centred row puts it: the button covers it.
+    local rowSeal = E.Retracted() and E.HasRowSeal()
+    local api = E.API()
+    local mark = rowSeal and api and api.GetRegion and api.GetRegion(E.RowSealID())
+    if type(mark) == "table" then
+        handle:ClearAllPoints()
+        handle:SetPoint("TOPLEFT", mark, "TOPLEFT"); handle:SetPoint("BOTTOMRIGHT", mark, "BOTTOMRIGHT")
+    end
     -- 0.14.26: the target distance rides on the lower part of the seal that
     -- shows (an ordinary text display, so moving it in combat is allowed).
-    local api = E.API()
     local id = api and api.GetRegion and E.DisplayID and E.DisplayID("Target distance")
     local region = id and api.GetRegion(id)
-    if region and region.SetOffset then region:SetOffset(0, E.HandleY() - E.RANGE_DROP*E.SealScale()) end
+    local drop = E.HandleY() - E.RANGE_DROP*E.SealScale()
+    -- With the seal in the row, the distance sits just above the row.
+    if rowSeal then drop = 13 + E.TRAY_ICON*E.TrayScale()/2 + 10 end
+    if region and region.SetOffset then region:SetOffset(0, drop) end
 end
 -- Matches RANGE_DROP in scripts/build.py.
 E.RANGE_DROP = 31
@@ -794,7 +844,8 @@ function E.SetPeek(on)
     if on == (E.peeking == true) then return end
     -- 0.14.20 (user: "it shouldn't expand when mouse over if it stay folded").
     local p = E.Profile()
-    if on and (E.InCombat() or not E.state or E.state.open or not E.state.world or (p and p.stayFolded)) then return end
+    -- 0.14.31: nor with the seal in the tray row, which leaves when the HUD opens.
+    if on and (E.InCombat() or not E.state or E.state.open or not E.state.world or (p and p.stayFolded) or E.HasRowSeal()) then return end
     E.peeking = on or nil
     rootAlpha()
     -- Peek opens like an inspection; leaving closes at once (no 5 s hold).

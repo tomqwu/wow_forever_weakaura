@@ -102,6 +102,22 @@ do
     check(tray.scale==0.7 and seal.scale==1 and folded.scale==1 and folded.y==13,'In combat the tray row stays; the plain seal textures follow the style')
     E.InCombat=inCombat;S.ApplyLayout()
     check(tray.scale==1 and tray.y==-61 and seal.scale==1 and seal.y==13 and row.y==86 and near(lt.x*0.6,71),'Bars restores the seals, tray row and mini layout')
+    -- 0.14.31: a class group that carries the row seal puts the tray row on
+    -- the seal's line, the mini wing 4 px above it and suggestions above that.
+    do
+        local getData=ForeverAuras.GetData
+        local markID='ForeverHUD | Warlock | Tray | Row | Seal'
+        ForeverAuras.GetData=function(id)if id==markID then return {id=id} end return getData and getData(id) end
+        check(not E.HasRowSeal() and not E.RowSeal(),'Bars has no row seal')
+        E.Profile().frameStyle='Minimal';S.ApplyLayout()
+        check(E.HasRowSeal() and E.RowSeal() and E.TrayY()==13 and tray.scale==0.7 and near(tray.y*0.7,13),'Minimal with the row seal: the tray row sits on the seal line')
+        check(near(sb.y*0.6+80,13+34*0.7/2+4+12) and sb.x<0 and near(row.y-16,13+34*0.7/2+4+24+4),'Minimal with the row seal: mini wing above the row, suggestions above the wing')
+        E.Profile().tray=false;check(not E.HasRowSeal(),'No tray, no row seal')
+        E.Profile().tray=true
+        E.Profile().frameStyle='Bars';S.ApplyLayout()
+        check(tray.y==-61 and row.y==86 and near(lt.x*0.6,71),'Bars restores the row under the seal')
+        ForeverAuras.GetData=getData
+    end
     -- Minimal, expanded: the wings at 80% in the Bars positions.
     E.Profile().stayFolded=false;E.Profile().frameStyle='Minimal';S.ApplyLayout()
     check(lt.scale==0.8 and sb.scale==0.8 and near(lt.x*0.8,72) and near(sb.x*0.8,selected('Shadow Bolt').x) and near(sb.y*0.8,42) and lt.y==0,

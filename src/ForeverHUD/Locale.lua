@@ -122,6 +122,7 @@ local strings = {
     ["Oil, stone or poison reminder"] = "武器油/磨刀石/毒药提醒",
     ["Pet reminder"] = "宠物提醒",
     ["Well Fed reminder"] = "进食充分提醒",
+    ["Sleeping bag reminder"] = "睡袋提醒",
     ["General"] = "常规", ["Display"] = "显示", ["Reminders"] = "提醒", ["Combat"] = "战斗", ["Layout"] = "布局", ["Minimap"] = "小地图",
     ["HUD"] = "界面", ["Auras"] = "光环", ["HUD modules"] = "界面模块", ["Reminders and alerts"] = "提醒与提示音",
     ["Plans"] = "方案", ["Size"] = "大小",
@@ -164,6 +165,8 @@ E.modules = {
     {"petMissing", "Pet reminder"},
     -- 0.13.13: Well Fed missing, opt-in for every class.
     {"fedMissing", "Well Fed reminder"},
+    -- 0.14.31: Well-Rested (Cozy Sleeping Bag) missing, below level 60.
+    {"bagMissing", "Sleeping bag reminder"},
     -- 0.14.28: the upkeep reminders (armor, Soul Link, aspects, shields...).
     {"upkeep", "Missing buff reminders"},
     -- 0.14.26: distance to the target on the seal (ranged classes).
