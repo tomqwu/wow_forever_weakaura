@@ -2,6 +2,15 @@
 
 Sections below 0.4.0 describe releases made under the Eclipse name and keep the names those releases used.
 
+## 0.14.37 (prerelease) — class icon centred on its column and line
+
+- **Request (user, 2026-12-02, screenshot of the 0.14.36 Vertical column):** "basic alligning?".
+- **Game evidence (2026-12-02, that screenshot, 0.14.36, Vertical, folded; measured by colour in the image):** the 52 px class icon shows (crest about 45 px wide), with its left edge on the left edge of the 34 px icons under it and its centre about 9.5 px right of theirs. In the 0.14.35 screenshot, with equal sizes, the centres matched within 1 px. This also answers 0.14.36's open size question: the 34 px crest drew about 30 px wide, as expected; it only looked small without a frame.
+- **Cause (installed ForeverAuras source, `SecretAuraFlow.lua` `GROWTH`):** `RIGHT` and `DOWN` both start at `TOPLEFT`; each member's top-left corner goes on the previous member's end, and the first member's box is centred on the group's point. Members of different sizes are therefore aligned by corner, not by centre.
+- **Change:** the seal's box is 52 x 34 in the row and line and 34 x 52 in the column, so its cross size equals the other icons'. The icon texture is clear (`color` alpha 0, which ForeverAuras applies to the icon texture only, `RegionTypes/Icon.lua` `region:Color`) and the crest is the texture sub-region, overhanging the box to a 58 px square (the art is about 88% of the texture, so about 52 px, as in 0.14.36). The companion's 52 px button is unchanged: the box is still centred on the HUD anchor.
+- **Mock evidence:** `tests/test_pack.py` (box per variant, square crest, other icons 34 px); native schema check against the local ForeverAuras checkout.
+- **Not yet checked in game:** the centred crest, that the clear icon leaves the sub-region visible, and the gap between the crest and the next icon.
+
 ## 0.14.36 (prerelease) — larger class icon in Minimal and Vertical
 
 - **Request (user, 2026-12-02, screenshot of the 0.14.35 Vertical column):** "class icon is too small".

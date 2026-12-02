@@ -11,15 +11,15 @@ Use the combined import for a fresh nine-class installation or to update an exis
 | Group | Import | Characters | Displays |
 | --- | --- | ---: | ---: |
 | Core | [ForeverHUD-Core.txt](ForeverHUD-Core.txt) | 7,446 | 20 |
-| Warlock | [ForeverHUD-Warlock.txt](ForeverHUD-Warlock.txt) | 21,778 | 201 |
-| Warrior | [ForeverHUD-Warrior.txt](ForeverHUD-Warrior.txt) | 21,290 | 210 |
-| Mage | [ForeverHUD-Mage.txt](ForeverHUD-Mage.txt) | 16,562 | 148 |
-| Priest | [ForeverHUD-Priest.txt](ForeverHUD-Priest.txt) | 16,412 | 147 |
-| Rogue | [ForeverHUD-Rogue.txt](ForeverHUD-Rogue.txt) | 16,590 | 146 |
-| Druid | [ForeverHUD-Druid.txt](ForeverHUD-Druid.txt) | 17,949 | 160 |
-| Hunter | [ForeverHUD-Hunter.txt](ForeverHUD-Hunter.txt) | 18,880 | 164 |
-| Shaman | [ForeverHUD-Shaman.txt](ForeverHUD-Shaman.txt) | 16,625 | 145 |
-| Paladin | [ForeverHUD-Paladin.txt](ForeverHUD-Paladin.txt) | 15,921 | 143 |
+| Warlock | [ForeverHUD-Warlock.txt](ForeverHUD-Warlock.txt) | 21,813 | 201 |
+| Warrior | [ForeverHUD-Warrior.txt](ForeverHUD-Warrior.txt) | 21,318 | 210 |
+| Mage | [ForeverHUD-Mage.txt](ForeverHUD-Mage.txt) | 16,597 | 148 |
+| Priest | [ForeverHUD-Priest.txt](ForeverHUD-Priest.txt) | 16,442 | 147 |
+| Rogue | [ForeverHUD-Rogue.txt](ForeverHUD-Rogue.txt) | 16,622 | 146 |
+| Druid | [ForeverHUD-Druid.txt](ForeverHUD-Druid.txt) | 17,980 | 160 |
+| Hunter | [ForeverHUD-Hunter.txt](ForeverHUD-Hunter.txt) | 18,920 | 164 |
+| Shaman | [ForeverHUD-Shaman.txt](ForeverHUD-Shaman.txt) | 16,660 | 145 |
+| Paladin | [ForeverHUD-Paladin.txt](ForeverHUD-Paladin.txt) | 15,952 | 143 |
 
 ## 简体中文
 
@@ -32,12 +32,12 @@ Use the combined import for a fresh nine-class installation or to update an exis
 | 分组 | 导入文件 | 字符数 | 显示数量 |
 | --- | --- | ---: | ---: |
 | 核心 | [ForeverHUD-Core.txt](ForeverHUD-Core.txt) | 7,446 | 20 |
-| 术士 | [ForeverHUD-Warlock.txt](ForeverHUD-Warlock.txt) | 21,778 | 201 |
-| 战士 | [ForeverHUD-Warrior.txt](ForeverHUD-Warrior.txt) | 21,290 | 210 |
-| 法师 | [ForeverHUD-Mage.txt](ForeverHUD-Mage.txt) | 16,562 | 148 |
-| 牧师 | [ForeverHUD-Priest.txt](ForeverHUD-Priest.txt) | 16,412 | 147 |
-| 盗贼 | [ForeverHUD-Rogue.txt](ForeverHUD-Rogue.txt) | 16,590 | 146 |
-| 德鲁伊 | [ForeverHUD-Druid.txt](ForeverHUD-Druid.txt) | 17,949 | 160 |
-| 猎人 | [ForeverHUD-Hunter.txt](ForeverHUD-Hunter.txt) | 18,880 | 164 |
-| 萨满祭司 | [ForeverHUD-Shaman.txt](ForeverHUD-Shaman.txt) | 16,625 | 145 |
-| 圣骑士 | [ForeverHUD-Paladin.txt](ForeverHUD-Paladin.txt) | 15,921 | 143 |
+| 术士 | [ForeverHUD-Warlock.txt](ForeverHUD-Warlock.txt) | 21,813 | 201 |
+| 战士 | [ForeverHUD-Warrior.txt](ForeverHUD-Warrior.txt) | 21,318 | 210 |
+| 法师 | [ForeverHUD-Mage.txt](ForeverHUD-Mage.txt) | 16,597 | 148 |
+| 牧师 | [ForeverHUD-Priest.txt](ForeverHUD-Priest.txt) | 16,442 | 147 |
+| 盗贼 | [ForeverHUD-Rogue.txt](ForeverHUD-Rogue.txt) | 16,622 | 146 |
+| 德鲁伊 | [ForeverHUD-Druid.txt](ForeverHUD-Druid.txt) | 17,980 | 160 |
+| 猎人 | [ForeverHUD-Hunter.txt](ForeverHUD-Hunter.txt) | 18,920 | 164 |
+| 萨满祭司 | [ForeverHUD-Shaman.txt](ForeverHUD-Shaman.txt) | 16,660 | 145 |
+| 圣骑士 | [ForeverHUD-Paladin.txt](ForeverHUD-Paladin.txt) | 15,952 | 143 |
