@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.33 — 2026-12-01 (prerelease)
+
+User (screenshot of the Minimal row): "overall too small, normal size like other bar, just the class icon is spell size is fine".
+
+- **Minimal style, normal sizes.** The tray icons are back at 34 px and the cooldown icons at 40 px, the same as Bars and Globes.
+- **Class icon at spell size.** The class seal in the folded row now fills the same square as the icons beside it, with the same frame. It looked much smaller before because it had no frame and its art has a transparent margin.
+- Choose **Update Auras** in `/fa` for your class (for the class icon).
+
 ## 0.14.32 — 2026-12-01 (prerelease)
 
 User screenshot of the Frame style list: the arrow drew as an empty box and the choices as three red buttons.

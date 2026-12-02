@@ -16,7 +16,7 @@ from catalog import (CLASSES, candidates, RANKS, PLANS, SCHOOLS, PREPARATION, EF
     HEATING_UP, FINGERS_OF_FROST, MISSILE_BARRAGE, MAELSTROM_WEAPON,
     HEALTH_COLOR, PET_HEALTH_COLOR, UNKNOWN_RESOURCE_COLOR, RESOURCE_STYLES)
 
-VERSION = "0.14.32"
+VERSION = "0.14.33"
 TITLE = "ForeverHUD"
 MEDIA = "Interface\\AddOns\\ForeverHUD\\Media\\"
 EVENTS = "PLAYER_ENTERING_WORLD PLAYER_REGEN_DISABLED PLAYER_REGEN_ENABLED PLAYER_TARGET_CHANGED UPDATE_SHAPESHIFT_FORM FOREVERHUD_UPDATE FA_OPTIONS_CLOSED"
@@ -275,6 +275,7 @@ TRAY_ICON = 34
 # level 60). Same IDs as E.SLEEPING_BAG in Core.lua.
 SLEEPING_BAG_BUFF = 429959
 SLEEPING_BAG_ITEM = 211527
+ROW_SEAL_ZOOM = 0.12
 # The native aura buttons' dark inner ring, copied on the ordinary tray icon.
 TRAY_RING = 3
 TRAY_RING_COLOR = [0.04, 0.03, 0.06, 1]
@@ -1138,8 +1139,11 @@ def generate():
         # An ordinary icon like the shard counter; the companion puts its
         # click button on it.
         mark=icon(p,row+' | Seal',row,cls,'tray',p.always(),TRAY_ICON)
-        mark.update(iconSource=0,displayIcon=MEDIA+'crest-'+cls.lower(),cooldown=False,zoom=0)
-        mark['subRegions']=[sub for sub in mark['subRegions'] if sub.get('type')=='subbackground']
+        # 0.14.33 (user: "just the class icon is spell size"): dressed like the
+        # other tray icons (ring and frame), and zoomed past the crest art's
+        # transparent margin (about 6% a side), so it fills the same square.
+        mark.update(iconSource=0,displayIcon=MEDIA+'crest-'+cls.lower(),cooldown=False,zoom=ROW_SEAL_ZOOM)
+        tray_look(mark)
         mark['triggers'][2]['trigger']['custom']=(f'function() return ForeverHUD and ForeverHUD.Gate("tray","{cls}") '
             'and ForeverHUD.RowSeal and ForeverHUD.RowSeal() or false end')
         if c.get('extra')=='shards':

@@ -5,7 +5,7 @@ ForeverHUD = E
 -- v0.3.2 strings compare this field literally. Preserve that bridge while
 -- allowing class imports to update independently with this compatible helper.
 E.version = "0.3.2"
-E.releaseVersion = "0.14.32"
+E.releaseVersion = "0.14.33"
 E.importAPI = 2
 E.rootID = "ForeverHUD"
 -- Since 0.5.0 displays every class shares live in one Core group; each class
@@ -49,7 +49,11 @@ end
 -- (34 -> 24 px) and the cooldown wings at 80% (40 -> 32 px), without the
 -- painted chassis, shelves, runes and effects. The companion only scales and
 -- moves displays that already exist; the imports are unchanged.
-E.MINIMAL = {seal=0.5, tray=0.7, icon=0.8, handle=44}
+-- 0.14.33 (user: "overall too small, normal size like other bar, just the
+-- class icon is spell size is fine"): the tray and cooldown icons are back
+-- at their normal sizes; only the class seal is small (a tray-row icon while
+-- folded, half size when expanded).
+E.MINIMAL = {seal=0.5, tray=1, icon=1, handle=44}
 -- Matches RETRACTED_SEAL, TRAY_ICON and TRAY_ROW1_Y in scripts/build.py.
 E.FOLDED_SEAL, E.TRAY_ICON = 106, 34
 function E.Minimal()

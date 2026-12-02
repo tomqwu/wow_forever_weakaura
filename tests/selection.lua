@@ -93,13 +93,13 @@ do
     check(folded.scale==nil and tray.scale==nil,'Bars never touches the folded seal or the tray row')
     E.Profile().frameStyle='Minimal';S.ApplyLayout()
     check(seal.scale==0.5 and folded.scale==0.5 and near(seal.y*0.5,13) and near(folded.y*0.5,13) and folded.x==0,'Minimal: both seals are half size at the same centre')
-    check(tray.scale==0.7 and tray.x==0 and near(tray.y*0.7+34*0.7/2+4,13-106*0.5/2),'Minimal: 24 px tray icons 4 px under the small seal')
+    check(tray.scale==1 and tray.x==0 and near(tray.y+34/2+4,13-106*0.5/2),'Minimal: normal-size tray icons 4 px under the small seal (0.14.33)')
     check(lt.scale==0.6 and near(lt.x*0.6,106*0.5/2+6+12),'Minimal mini: the wings sit 6 px beside the small seal')
     check(row.scale==1 and near(row.y-16,13+106*0.5/2+4),'Minimal mini: suggestions sit 4 px above the small seal')
     -- In combat the tray row (native aura buttons) is left alone.
     E.InCombat=function()return true end
     E.Profile().frameStyle='Bars';S.ApplyLayout()
-    check(tray.scale==0.7 and seal.scale==1 and folded.scale==1 and folded.y==13,'In combat the tray row stays; the plain seal textures follow the style')
+    check(near(tray.y,13-106*0.5/2-4-17) and seal.scale==1 and folded.scale==1 and folded.y==13,'In combat the tray row stays; the plain seal textures follow the style')
     E.InCombat=inCombat;S.ApplyLayout()
     check(tray.scale==1 and tray.y==-61 and seal.scale==1 and seal.y==13 and row.y==86 and near(lt.x*0.6,71),'Bars restores the seals, tray row and mini layout')
     -- 0.14.31: a class group that carries the row seal puts the tray row on
@@ -110,18 +110,18 @@ do
         ForeverAuras.GetData=function(id)if id==markID then return {id=id} end return getData and getData(id) end
         check(not E.HasRowSeal() and not E.RowSeal(),'Bars has no row seal')
         E.Profile().frameStyle='Minimal';S.ApplyLayout()
-        check(E.HasRowSeal() and E.RowSeal() and E.TrayY()==13 and tray.scale==0.7 and near(tray.y*0.7,13),'Minimal with the row seal: the tray row sits on the seal line')
-        check(near(sb.y*0.6+80,13+34*0.7/2+4+12) and sb.x<0 and near(row.y-16,13+34*0.7/2+4+24+4),'Minimal with the row seal: mini wing above the row, suggestions above the wing')
+        check(E.HasRowSeal() and E.RowSeal() and E.TrayY()==13 and tray.scale==1 and tray.y==13,'Minimal with the row seal: the tray row sits on the seal line')
+        check(near(sb.y*0.6+80,13+34/2+4+12) and sb.x<0 and near(row.y-16,13+34/2+4+24+4),'Minimal with the row seal: mini wing above the row, suggestions above the wing')
         E.Profile().tray=false;check(not E.HasRowSeal(),'No tray, no row seal')
         E.Profile().tray=true
         E.Profile().frameStyle='Bars';S.ApplyLayout()
         check(tray.y==-61 and row.y==86 and near(lt.x*0.6,71),'Bars restores the row under the seal')
         ForeverAuras.GetData=getData
     end
-    -- Minimal, expanded: the wings at 80% in the Bars positions.
+    -- Minimal, expanded: full-size wings in the Bars positions (0.14.33).
     E.Profile().stayFolded=false;E.Profile().frameStyle='Minimal';S.ApplyLayout()
-    check(lt.scale==0.8 and sb.scale==0.8 and near(lt.x*0.8,72) and near(sb.x*0.8,selected('Shadow Bolt').x) and near(sb.y*0.8,42) and lt.y==0,
-        'Minimal: 32 px cooldown icons at the Bars positions')
+    check(lt.scale==1 and sb.scale==1 and lt.x==72 and sb.x==selected('Shadow Bolt').x and sb.y==42 and lt.y==0,
+        'Minimal: normal 40 px cooldown icons at the Bars positions')
     check(shards.x==138 and maint.x==286,'Minimal keeps the Bars spots for the shard text and upkeep row')
     E.Profile().frameStyle='Bars';S.ApplyLayout()
     check(lt.scale==1 and lt.x==72 and sb.y==42,'Bars restores full-size wings')
