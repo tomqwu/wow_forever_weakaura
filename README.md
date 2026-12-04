@@ -57,6 +57,24 @@ Install or update both from `/fa`, or with `/fhud install`.
 
 A missing one breathes, slowly fading to 40% and back every 2.4 seconds, with a gentle gold glow circling it, in the tray and on the HUD. Rogue poisons are weapon enchants, not auras, so they have no reminder.
 
+**Warlock stone reminders (0.14.38).** Two more reminders sit with the upkeep reminders, on the HUD and in the folded tray, and breathe the same way:
+- **Soulstone:** shown while you have no Soulstone on you *and* the Soulstone cooldown is ready. If you put the stone on someone else, its cooldown keeps the reminder away until you can use one again. It appears once you know Create Soulstone.
+- **Healthstone:** shown while you carry no Healthstone of any rank. It appears once you know Create Healthstone. There is no cue for a carried Healthstone coming off cooldown.
+
+Both follow one switch, **Reminders → Soulstone and Healthstone reminders** in `/fhud`, on by default for Warlocks. Not yet checked in game.
+
+**Frame styles.** `/fhud` → **Frame style** (or `/fhud style bars|globes|minimal|vertical`) picks one of four looks:
+- **Bars:** the sculpted bar chassis with the large class crest in the middle.
+- **Globes:** round health and resource globes either side of a thin rail.
+- **Minimal:** no chassis, runes or effects. While folded, a small class icon leads one line of icons (shards, reminders, food and drink) to its right.
+- **Vertical:** the Minimal look with the folded icons in a column under the class icon.
+
+In Minimal and Vertical the small class icon is a single painted object per class with no ring (0.14.39), drawn at 52 px. It takes the same clicks as the large crest: left-click expands or folds, right-click opens settings, Shift-click switches Stay folded, and dragging moves the HUD.
+
+<img src="docs/images/mock-0.14.39-class-icons.png" width="760" alt="Illustrative sheet of the nine small class icons">
+
+*Illustrative sheet, not a game capture: the nine small class icons of the Minimal and Vertical styles, from the exported textures. Bottom row: the size they are drawn at in game.*
+
 **Spell suggestions (every class, per spec).** Rotation actions line up right above your DoTs at 70% opacity, each wearing the game's gold "press me" button glow, growing left from the seal, so the slot next to the seal is always the top action and there are no gaps. Mana cues show under the Mana bar, pet cues under the Pet bar, and an execute cue (Shadowburn) in a fixed slot at the row's far end. Left-side cooldowns sit above the row. Each spec has its own list, highest priority on the left. The list follows your talents, or the spec you pick in `/fhud`. Every rule is a single native ForeverAuras check (missing DoT or buff, proc up, spell usable, or a health/mana threshold), and a rule only loads once you know its spell.
 
 | Class | Spec | Suggestions (left to right; **bold** = triggered by a condition, always first) |
@@ -326,6 +344,12 @@ Inspired by the supplied Guos Warrior HUD's feature organization. No Guos script
 
 *示意图，并非游戏截图：0.14.15 球形框架样式（术士），按生成坐标使用导出的贴图绘制。彩色方块代表技能建议、光环行与冷却翼。*
 
+**框架样式。** 在 `/fhud` → **框架样式**（或 `/fhud style bars|globes|minimal|vertical`）中可选择四种外观：**条形**（雕刻的条形底座，中间是大的职业徽记）、**球形**（细轨两侧是圆形的生命球和资源球）、**极简**（没有底座、符文和特效；收起时小职业图标在最左，其右侧一行是碎片、提醒、食物和饮料图标）、**竖排**（极简外观，收起时图标排成一列，位于职业图标下方）。在极简和竖排样式下，小职业图标是每个职业一个不带圆环的手绘图案（0.14.39），以 52 像素绘制，点击方式与大徽记相同：左键展开或收起，右键打开设置，Shift+左键切换保持收起，拖动可移动界面。
+
+<img src="docs/images/mock-0.14.39-class-icons.png" width="760" alt="九个小职业图标示意图">
+
+*示意图，并非游戏截图：极简和竖排样式的九个小职业图标，使用导出的贴图绘制。下排为游戏中的实际绘制大小。*
+
 **一个核心加你的职业。** ForeverHUD 的光环随插件附带：
 - `ForeverHUD | Core`：生命、资源、施法条、原生冷却行与追踪增益，所有职业共用。
 - `ForeverHUD | <职业>`：该职业的美术、技能与特效。
@@ -341,7 +365,7 @@ Inspired by the supplied Guos Warrior HUD's feature organization. No Guos script
 
 **生命条上的护盾。** 剩余吸收量（寒冰护体、法力护盾、真言术：盾、暗影防护等）以淡冰白色片段显示在生命条满值一端并向回延伸，满血时也能看到。这是 ForeverAuras 原生的吸收覆盖层：数值由客户端绘制、插件代码读取不到，因此战斗中也可用。只显示服务器计入总吸收量的护盾。
 
-**维持类提醒。** 各职业常驻的自身增益只在缺失或最后 15 秒时显示：术士的恶魔皮肤/恶魔护甲/邪甲术，以及灵魂链接（学会天赋后，仅缺失时）；法师的奥术智慧，以及霜甲术/冰甲术/魔甲术/熔岩护甲；牧师的真言术：韧与心灵之火；德鲁伊的野性印记；猎人的守护（仅缺失时，守护没有持续时间，猎豹、豹群等守护也算）；圣骑士的祝福（强效祝福和其他圣骑士的祝福也算）；萨满祭司的闪电之盾或水之护盾；战士的战斗怒吼（仅在 HUD 上）。缺失时图标会缓慢“呼吸”，并有一圈柔和的金色光点环绕。盗贼的毒药是武器附魔而非光环，因此没有提醒。
+**维持类提醒。** 各职业常驻的自身增益只在缺失或最后 15 秒时显示：术士的恶魔皮肤/恶魔护甲/邪甲术，以及灵魂链接（学会天赋后，仅缺失时）；法师的奥术智慧，以及霜甲术/冰甲术/魔甲术/熔岩护甲；牧师的真言术：韧与心灵之火；德鲁伊的野性印记；猎人的守护（仅缺失时，守护没有持续时间，猎豹、豹群等守护也算）；圣骑士的祝福（强效祝福和其他圣骑士的祝福也算）；萨满祭司的闪电之盾或水之护盾；战士的战斗怒吼（仅在 HUD 上）。缺失时图标会缓慢“呼吸”，并有一圈柔和的金色光点环绕。**术士的灵魂石与治疗石提醒（0.14.38）**与维持类提醒排在一起（HUD 上和收起的托盘中），同样会“呼吸”：**灵魂石**在你身上没有灵魂石*且*灵魂石冷却已就绪时显示，给别人绑定后，冷却结束前不会提示，学会制造灵魂石后才会出现；**治疗石**在背包中没有任何等级的治疗石时显示，学会制造治疗石后才会出现，背包中的治疗石冷却结束时不会另外提示。两者共用 `/fhud` 中的开关**提醒 → 灵魂石与治疗石提醒**，术士默认开启。尚未在游戏中验证。盗贼的毒药是武器附魔而非光环，因此没有提醒。
 
 **技能建议（所有职业，按专精）。** 输出动作紧贴 DoT 图标上方、从印记向左排列，紧挨印记的位置永远是最优先的动作，且没有空位。法力提示在法力条下方，宠物提示在宠物条下方，斩杀提示（暗影灼烧）固定在建议栏最外侧。左侧冷却技能位于其上方。每个专精都有自己的建议列表，优先级从左到右递减。列表跟随你的天赋，或你在 `/fhud` 中选择的专精。每条规则都是一个 ForeverAuras 原生判断（DoT 或增益缺失、触发效果、技能可用、或生命/法力阈值），并且只有学会对应技能后才会载入。上表（英文部分）列出了全部九个职业的规则。客户端不允许插件读取战斗中的数值，因此无法在规则之间比较并只给出“下一个技能”；所有满足条件的建议会同时显示。
 
