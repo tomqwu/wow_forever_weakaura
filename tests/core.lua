@@ -113,6 +113,20 @@ class="WARLOCK";E.InitDB();E.Notify()
 check(E.Profile().x==135 and not E.Profile().primary,"Returning class restores its settings")
 check(E.Profile().imbue==true and E.Profile().oil==false and flags.FOREVERHUD_WARLOCK_imbue,"An existing Warlock profile gains the Firestone reminder, oil off")
 check(E.Profile().petMissing==true and flags.FOREVERHUD_WARLOCK_petMissing,"Warlock pet reminder is on by default")
+-- 0.14.38: Soulstone and Healthstone reminders, Warlock, on by default.
+do
+    check(E.Profile().stones==true and E.Gate("stones","WARLOCK"),"Warlock stone reminders are on by default")
+    local oldCount,oldItem=GetItemCount,C_Item
+    local carried={}
+    C_Item=nil;GetItemCount=function(id)return carried[id] or 0 end
+    check(#E.HEALTHSTONES==18 and E.NoHealthstone(),"No Healthstone of any rank is carried")
+    carried[19013]=1;check(not E.NoHealthstone(),"An improved Major Healthstone counts")
+    carried={};C_Item={GetItemCount=function(id)return id==22103 and 1 or 0 end};check(not E.NoHealthstone(),"The newer item-count API is used when present")
+    C_Item=nil;GetItemCount=function()return nil end;check(not E.NoHealthstone(),"An unreadable count shows nothing")
+    GetItemCount,C_Item=oldCount,oldItem
+    E.Set("stones",false);check(not E.Gate("stones","WARLOCK"),"The stone reminders can be turned off")
+    E.Set("stones",true)
+end
 -- 0.14.6 frame style: Bars by default; Globes swaps the bars, chassis and
 -- long pet bar for the globes, band and short pet bar; an unknown value resets.
 check(E.Profile().frameStyle=='Bars' and flags.FOREVERHUD_CORE_resources and not flags.FOREVERHUD_CORE_globes
@@ -295,7 +309,7 @@ local oldParent=standalone.parent
 InCombatLockdown=function()return true end;E.ApplyLayout()
 check(E.pending and standalone.parent==oldParent,'Standalone ancestry changes defer in combat')
 InCombatLockdown=function()return false end
-check(E.version=='0.3.2' and E.importAPI==2 and E.releaseVersion=='0.14.37','Legacy v0.3.2 bridge and independent class import API remain compatible')
+check(E.version=='0.3.2' and E.importAPI==2 and E.releaseVersion=='0.14.38','Legacy v0.3.2 bridge and independent class import API remain compatible')
 local legacy=assert(loadstring('return function()return ForeverHUD and ForeverHUD.version=="0.3.2" and ForeverHUD.Gate("base","WARLOCK") or false end'))()
 check(legacy()==true,'An existing v0.3.2 class gate still works with the new companion')
 local importing=true

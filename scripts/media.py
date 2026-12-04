@@ -12,6 +12,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageOps
 ROOT = Path(__file__).resolve().parents[1]
 MASTERS = ROOT / 'assets/ai'
 ATLAS_CLASSES = ('WARRIOR','MAGE','PRIEST','ROGUE','DRUID','HUNTER','SHAMAN','PALADIN')
+GLYPH_CLASSES = ATLAS_CLASSES + ('WARLOCK',)
 
 def export(directory, name, image, size, padding=0, trim=True):
     image = image.convert('RGBA')
@@ -49,6 +50,20 @@ def build(directory,classes):
         export(directory,'crest-'+token.lower(),seal,(256,256),padding=8)
         export(directory,'chassis-'+token.lower(),frame,(1024,256))
     export(directory,'icon-frame',Image.open(MASTERS/'icon-frame.png'),(128,128),trim=False)
+    # 0.14.38 (user: "it's too complicate in small icon", chose "Flat class
+    # glyph"): one flat symbol per class for the Minimal and Vertical styles'
+    # small class icon. The master is a 3x3 sheet (Figma generator, white
+    # with a black outline on flat magenta, keyed by scripts/chroma.py
+    # --magenta). Each cell is cut, trimmed and multiplied by the class
+    # colour: white becomes the class colour, the black outline stays black.
+    from catalog import CLASSES
+    sheet=Image.open(MASTERS/'class-glyphs.png').convert('RGBA')
+    for token in classes:
+        i=GLYPH_CLASSES.index(token)
+        col,row=i%3,i//3
+        cell=sheet.crop((round(col*sheet.width/3),round(row*sheet.height/3),round((col+1)*sheet.width/3),round((row+1)*sheet.height/3)))
+        tint=Image.new('RGBA',cell.size,CLASSES[token]['color'])
+        export(directory,'glyph-'+token.lower(),ImageChops.multiply(cell,tint),(256,256),padding=16)
     # 0.14.6 globe style. Masters generated with Figma's image generator on a
     # flat green background and keyed once by scripts/chroma.py (prompts and
     # raw downloads beside them). The ring keeps its full canvas so the liquid

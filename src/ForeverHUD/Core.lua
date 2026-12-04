@@ -5,7 +5,7 @@ ForeverHUD = E
 -- v0.3.2 strings compare this field literally. Preserve that bridge while
 -- allowing class imports to update independently with this compatible helper.
 E.version = "0.3.2"
-E.releaseVersion = "0.14.37"
+E.releaseVersion = "0.14.38"
 E.importAPI = 2
 E.rootID = "ForeverHUD"
 -- Since 0.5.0 displays every class shares live in one Core group; each class
@@ -136,6 +136,22 @@ function E.BagWanted()
     local owned = read(C_Item and C_Item.GetItemCount or GetItemCount, E.SLEEPING_BAG.item)
     return owned ~= nil and owned > 0
 end
+-- 0.14.38 (user: "Healthstone not in inventory"): true while a Warlock
+-- carries no Healthstone of any rank. Six ranks, three Improved Healthstone
+-- variants each; must equal HEALTHSTONES in scripts/build.py. An unreadable
+-- count shows nothing.
+E.HEALTHSTONES = {5512, 19004, 19005, 5511, 19006, 19007, 5509, 19008, 19009,
+    5510, 19010, 19011, 9421, 19012, 19013, 22103, 22104, 22105}
+function E.NoHealthstone()
+    local count = C_Item and C_Item.GetItemCount or GetItemCount
+    if type(count) ~= "function" then return false end
+    for _, item in ipairs(E.HEALTHSTONES) do
+        local ok, owned = pcall(count, item)
+        if not ok or type(owned) ~= "number" or (issecretvalue and issecretvalue(owned)) then return false end
+        if owned > 0 then return false end
+    end
+    return true
+end
 -- Painted frame, runes and effects: Artwork on, and not the Minimal style.
 function E.Decor()
     local p = E.Profile()
@@ -145,7 +161,9 @@ end
 -- that make their own (Firestone, Shaman imbues, Rogue poisons); anyone can
 -- turn the oil/stone reminder on in the Modules tab.
 local classDefaults = {imbue = {WARLOCK = true, SHAMAN = true}, oil = {ROGUE = true},
-    petMissing = {WARLOCK = true, HUNTER = true}, fedMissing = {}}
+    petMissing = {WARLOCK = true, HUNTER = true}, fedMissing = {},
+    -- 0.14.38: Soulstone and Healthstone reminders (Warlock).
+    stones = {WARLOCK = true}}
 E.classDefaults = classDefaults
 local function fillClass(profile, force)
     for key, classes in pairs(classDefaults) do

@@ -41,3 +41,19 @@ in git history). The exported file names stay `globe-frame` and `globe-band`.
 
 The glass highlight (`globe-shine`) and the low-health danger ring
 (`globe-danger`) are small geometric SVG accents drawn in `scripts/media.py`.
+
+## Flat class glyphs (0.14.38)
+
+Generated on 2026-12-04 with Figma's image generator (the built-in `image_gen`
+tool was not available in that session), after the user chose "Flat class
+glyph" for the Minimal and Vertical styles' small class icon, knowing it spends
+Figma AI credits. One generation.
+
+- `class-glyphs-source.png`: the raw download, a 3x3 sheet of white symbols with a black outline on flat `#FF00FF`, in reading order Warrior, Mage, Priest, Rogue, Druid, Hunter, Shaman, Paladin, Warlock.
+- `class-glyphs.png`: the same sheet keyed with `scripts/chroma.py --magenta`.
+- `class-glyphs.prompt.txt`: the exact prompt.
+
+`scripts/media.py` cuts the nine cells, trims them and multiplies each by its
+class colour from `src/catalog.py` (white becomes the class colour, the outline
+stays black), exporting `glyph-<class>`. This is the one place the script
+colours art; the shapes are not redrawn.

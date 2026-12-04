@@ -16,7 +16,7 @@ from catalog import (CLASSES, candidates, RANKS, PLANS, SCHOOLS, PREPARATION, EF
     HEATING_UP, FINGERS_OF_FROST, MISSILE_BARRAGE, MAELSTROM_WEAPON,
     HEALTH_COLOR, PET_HEALTH_COLOR, UNKNOWN_RESOURCE_COLOR, RESOURCE_STYLES)
 
-VERSION = "0.14.37"
+VERSION = "0.14.38"
 TITLE = "ForeverHUD"
 MEDIA = "Interface\\AddOns\\ForeverHUD\\Media\\"
 EVENTS = "PLAYER_ENTERING_WORLD PLAYER_REGEN_DISABLED PLAYER_REGEN_ENABLED PLAYER_TARGET_CHANGED UPDATE_SHAPESHIFT_FORM FOREVERHUD_UPDATE FA_OPTIONS_CLOSED"
@@ -375,6 +375,23 @@ GLOBE_MAINT = (GLOBE_X, GLOBE_Y + GLOBE_ORNAMENT // 2 + 12 + 4)
 # 0.14.3: Warlocks are warned when they carry fewer than LOW_SHARDS Soul
 # Shards. One native condition on the Item Count trigger's stacks.
 LOW_SHARDS = 10
+# 0.14.38 (user: "add warlock specific ... Soul stone not applied or not in
+# CD (in case cast to someone else?), Healthstone not in inventory"): two
+# Warlock reminders, module "stones".
+# Soulstone: the Soulstone Resurrection buff is missing from the player
+# (native Show On Missing) and the Soulstone item cooldown is ready (native
+# Cooldown Progress (Item), Show On Ready), so a stone put on someone else
+# keeps it quiet for its 30 minutes. The item ranks share one cooldown; the
+# trigger names the first.
+SOULSTONE_BUFFS = [20707, 20762, 20763, 20764, 20765, 27239]
+SOULSTONE_ITEM = 5232
+CREATE_SOULSTONE = 693
+# Healthstone: none carried. The eighteen item IDs (six ranks, three
+# Improved Healthstone variants each) are counted by the companion's
+# NoHealthstone(); must equal E.HEALTHSTONES in Core.lua.
+HEALTHSTONES = [5512, 19004, 19005, 5511, 19006, 19007, 5509, 19008, 19009,
+    5510, 19010, 19011, 9421, 19012, 19013, 22103, 22104, 22105]
+CREATE_HEALTHSTONE = 6201
 LOW_SHARD_COLOR = [1, 0.25, 0.2, 1]
 LOW_SHARD_GLOW = dict(type='subglow', glow=False, glowType='Pixel', useGlowColor=True,
     glowColor=[1, 0.2, 0.15, 1], glowLines=8, glowFrequency=0.35, glowLength=8,
@@ -1076,6 +1093,29 @@ def generate():
                 d['iconSource']=2
             if known: p.eligibility[name]['requires']=place
             return d
+        def stone_reminders(parent,place,size,dress):
+            if cls!='WARLOCK': return
+            base=parent if parent!=maintenance else prefix
+            # Soulstone: trigger 1 item cooldown ready, 2 the spell's icon,
+            # 3 the buff missing from the player, 4 the gate.
+            ready_stone=dict(type='item',event='Cooldown Progress (Item)',itemName=SOULSTONE_ITEM,use_itemName=True,
+                use_showgcd=False,genericShowOn='showOnReady',use_genericShowOn=True)
+            d=class_reminder(base+' | Soulstone missing',parent,'stones',place,ready_stone,CREATE_SOULSTONE,'Spell_Shadow_SoulGem',size)
+            no_buff=aura_trigger(SOULSTONE_BUFFS);no_buff.update(nativeFilters={},secretShowOn='showOnMissing')
+            d['triggers'][4]=d['triggers'][3]
+            d['triggers'][3]=dict(trigger=no_buff,untrigger={})
+            breathe_plain(dress(d))
+            # Healthstone: the companion counts the bags (as BagWanted() does
+            # for the sleeping bag); the gate also wakes on bag changes.
+            d=class_reminder(base+' | Healthstone missing',parent,'stones',place,p.always(),CREATE_HEALTHSTONE,'INV_Stone_04',size)
+            gate=d['triggers'][3]['trigger']
+            gate.update(events=EVENTS+' BAG_UPDATE_DELAYED',custom=(f'function() return ForeverHUD and ForeverHUD.NoHealthstone and ForeverHUD.Gate("{place}","{cls}") '
+                f'and ForeverHUD.Gate("stones","{cls}") and ForeverHUD.NoHealthstone() or false end'))
+            breathe_plain(dress(d))
+        def plain_look(d):
+            for sub in d['subRegions']:
+                if sub.get('type')=='subtext': sub['text_visible']=False
+            return d
         for module,hand,kind,name,known,art in weapon_enchants(cls):
             d=class_reminder(prefix+' | Weapon reminder | '+name+' missing',maintenance,module,'maintenance',enchant_trigger(hand,kind),known,art,24)
             for sub in d['subRegions']:
@@ -1088,6 +1128,7 @@ def generate():
                 if sub.get('type')=='subtext': sub['text_visible']=False
             quiet_after_sacrifice(d)
             breathe_plain(d)
+        stone_reminders(maintenance,'maintenance',24,plain_look)
         well_fed_reminder(prefix+' | Well Fed missing',maintenance,'maintenance',24)
         bag_reminder(prefix+' | Sleeping bag missing',maintenance,'maintenance',24)
         if cls=='WARRIOR':
@@ -1155,7 +1196,7 @@ def generate():
         # 0.14.33 (user: "just the class icon is spell size"): dressed like the
         # other tray icons (ring and frame), and zoomed past the crest art's
         # transparent margin (about 6% a side), so it fills the same square.
-        mark.update(iconSource=0,displayIcon=MEDIA+'crest-'+cls.lower(),cooldown=False,zoom=ROW_SEAL_ZOOM)
+        mark.update(iconSource=0,displayIcon=MEDIA+'glyph-'+cls.lower(),cooldown=False,zoom=ROW_SEAL_ZOOM)
         # 0.14.34 (user: "the class icon should be just icon, no wrapper
         # line"): the crest alone, without the ring, the frame or text.
         # 0.14.37 (user, screenshot of the column: "basic alligning?"): a
@@ -1169,7 +1210,10 @@ def generate():
         for sub in mark['subRegions']:
             if sub.get('type')=='subtext': sub['text_visible']=False
             if sub.get('type')=='subtexture':
-                sub.update(textureTexture=MEDIA+'crest-'+cls.lower(),xOffset=ROW_SEAL_PAD,yOffset=ROW_SEAL_PAD+(ROW_SEAL-TRAY_ICON)//2)
+                # 0.14.38 (user: "it's too complicate in small icon"): the
+                # flat class glyph here; the painted crest stays on the large
+                # seals, the settings header and the minimap button.
+                sub.update(textureTexture=MEDIA+'glyph-'+cls.lower(),xOffset=ROW_SEAL_PAD,yOffset=ROW_SEAL_PAD+(ROW_SEAL-TRAY_ICON)//2)
         mark['triggers'][2]['trigger']['custom']=(f'function() return ForeverHUD and ForeverHUD.Gate("tray","{cls}") '
             'and ForeverHUD.RowSeal and ForeverHUD.RowSeal() or false end')
         if c.get('extra')=='shards':
@@ -1209,6 +1253,7 @@ def generate():
             known,art=PET_REMINDER[cls]
             d=tray_look(class_reminder(f'{row} | Pet missing',row,'petMissing','tray',pet_missing_trigger(),known,art,TRAY_ICON))
             quiet_after_sacrifice(d);breathe_plain(d)
+        stone_reminders(row,'tray',TRAY_ICON,tray_look)
         for name in ('Food','Drink','Well Fed'):
             # Aura names expand natively to every spell ID with that name
             # (ForeverAuras BlizzardAuraDisplay GetSpellIDs), so no ID list.

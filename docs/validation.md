@@ -2,6 +2,18 @@
 
 Sections below 0.4.0 describe releases made under the Eclipse name and keep the names those releases used.
 
+## 0.14.38 (prerelease) — flat class glyph in Minimal and Vertical; Warlock Soulstone and Healthstone reminders
+
+- **Requests (user, 2026-12-04):** with a screenshot of the 0.14.37 Vertical column, "I thought you are making class icon in minimlism theme a bit different, it's too complicate in small icon"; asked what should replace it, chose "Flat class glyph". Then "also for buff reminder, add warlock specific link Soul stone not applied or not in CD (in case cast to someone else?), Healthstone not in inventory or ready to use".
+- **Game evidence (2026-12-04, that screenshot, 0.14.37, Vertical, folded, Warlock):** the painted crest sits centred over the three 34 px icons under it (Soul Shards 26 and two reminders), which closes 0.14.37's open centring question for the column. The crest's engraved ring, spikes and gems do not read at that size.
+- **Change, icon:** `scripts/media.py` cuts nine `glyph-<class>` textures from one generated 3x3 sheet (`assets/ai/class-glyphs.png`: white symbols with a black outline, keyed from flat magenta) and multiplies each by its class colour. The row, line and column seals use `glyph-<class>` in place of `crest-<class>`; box, overhang and button are as in 0.14.37. The 104 px and folded seals, Options, the minimap button and the broker keep the crest.
+- **Change, Soulstone:** an ordinary icon (art from Create Soulstone, 693) with two native triggers that must both hold: Cooldown Progress (Item) on Minor Soulstone (5232), Show On Ready, and the Soulstone Resurrection buff (20707, 20762, 20763, 20764, 20765, 27239) Show On Missing on the player. Nothing is timed or inferred in Lua.
+- **Change, Healthstone:** an ordinary icon (art from Create Healthstone, 6201) whose gate asks the companion's `NoHealthstone()`, which reads the bag count of the eighteen Healthstone item IDs (as `BagWanted()` reads the sleeping bag). The gate also wakes on `BAG_UPDATE_DELAYED`. An unreadable count shows nothing.
+- **Module:** `stones`, Warlock only, on by default, on the Reminders page. Both reminders exist in the expanded upkeep row and in the tray row, column and line.
+- **Reading of the request:** "Healthstone not in inventory or ready to use" is implemented as "none carried". No cue is shown for a carried Healthstone being off cooldown.
+- **Mock evidence:** `tests/test_pack.py` (glyph textures on the three small seals, nine distinct glyph files, both reminders' triggers, gates, module and seeds in all four places, the item list matching the companion's), `tests/core.lua` (default, the count across ranks, both item-count APIs, unreadable count, switch); native schema check against the local ForeverAuras checkout.
+- **Not checked in game:** the glyphs at 52 px in the client; that the Soulstone item ranks share one cooldown readable through item 5232 when another rank was used; that the buff IDs and item IDs match this client; the bag-change refresh.
+
 ## 0.14.37 (prerelease) — class icon centred on its column and line
 
 - **Request (user, 2026-12-02, screenshot of the 0.14.36 Vertical column):** "basic alligning?".

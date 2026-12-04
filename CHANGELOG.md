@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.14.38 — 2026-12-04 (prerelease)
+
+User (screenshot of the Vertical column in game, 0.14.37): "I thought you are making class icon in minimlism theme a bit different, it's too complicate in small icon"; chose "Flat class glyph". Then: "also for buff reminder, add warlock specific link Soul stone not applied or not in CD (in case cast to someone else?), Healthstone not in inventory or ready to use".
+
+- **Flat class icon in Minimal and Vertical.** The small class icon is now one flat symbol in the class colour with a dark outline (crossed axes, star crystal, sun cross, crossed daggers, paw, bow, lightning totem, hammer, horned skull) instead of the painted crest shrunk to 52 px. Size, place and clicks are unchanged. Bars, Globes, the settings header and the minimap button keep the painted crest.
+- **Soulstone reminder (Warlock).** Shows while you have no Soulstone on you and the Soulstone cooldown is ready. After you put the stone on someone else its cooldown runs, so the reminder stays away until the stone can be used again.
+- **Healthstone reminder (Warlock).** Shows while you carry no Healthstone of any rank. It appears once you know Create Healthstone.
+- Both sit with the other reminders (expanded upkeep row and folded tray) and share one switch, **Reminders → Soulstone and Healthstone reminders**, on by default for Warlocks.
+- Not yet checked in game: the new icons, and both reminders (in particular that the Soulstone ranks share one item cooldown on this client).
+- Choose **Update Auras** in `/fa` for your class.
+
 ## 0.14.37 — 2026-12-02 (prerelease)
 
 User (screenshot of the Vertical column in game, 0.14.36): "basic alligning?".
