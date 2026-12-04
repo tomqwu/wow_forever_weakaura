@@ -10,7 +10,7 @@ sys.path.insert(0,str(ROOT/'scripts'))
 sys.path.insert(0,str(ROOT/'src'))
 from build import generate, class_import, TITLE, UTF8, PRIMARY_Y, VERSION, CORE, CORE_ID, ART_STRATA, owner_of, root_id, SUGGESTIONS
 from catalog import CLASSES, HEALTH_COLOR, PET_HEALTH_COLOR, UNKNOWN_RESOURCE_COLOR, RESOURCE_STYLES
-from build import rgba, SLEEPING_BAG_BUFF, SLEEPING_BAG_ITEM, MEDIA, TRAY_ICON, ROW_SEAL, ROW_SEAL_PAD
+from build import rgba, SLEEPING_BAG_BUFF, SLEEPING_BAG_ITEM, MEDIA, TRAY_ICON, ROW_SEAL, ROW_SEAL_PAD, HEALTHSTONES
 
 def sections(c):
     """Class sections in draw order; Resources only for a pet or class extra."""
@@ -153,7 +153,7 @@ class PackTests(unittest.TestCase):
             self.assertNotIn(forbidden,code)
     def test_wow_texture_format(self):
         files=list((ROOT/'src/ForeverHUD/Media').glob('*.tga'))
-        self.assertEqual(len(files),39,'0.14.14: nine class globe ornaments; 0.14.9: globe shade; 0.14.6: globe ring, band, liquid, shine and danger halo (0.12.1: the drawn shelf)')
+        self.assertEqual(len(files),48,'0.14.38: nine flat class glyphs; 0.14.14: nine class globe ornaments; 0.14.9: globe shade; 0.14.6: globe ring, band, liquid, shine and danger halo (0.12.1: the drawn shelf)')
         for path in files:
             header=path.read_bytes()[:18]
             self.assertEqual(header[2],2,'Uncompressed true-color TGA')
@@ -421,7 +421,7 @@ class PackTests(unittest.TestCase):
                 d=by_id[id]
                 # 0.13.10: weapon reminders follow their own switch (imbue/oil);
                 # their gate adds the tray's.
-                module='(imbue|oil)' if ' | Weapon reminder | ' in id else 'petMissing' if id.endswith(' | Pet missing') else 'fedMissing' if id.endswith(' | Well Fed missing') else 'bagMissing' if id.endswith(' | Sleeping bag missing') else 'tray'
+                module='(imbue|oil)' if ' | Weapon reminder | ' in id else 'petMissing' if id.endswith(' | Pet missing') else 'fedMissing' if id.endswith(' | Well Fed missing') else 'bagMissing' if id.endswith(' | Sleeping bag missing') else 'stones' if id.endswith((' | Soulstone missing',' | Healthstone missing')) else 'tray'
                 self.assertRegex(d['load']['loadFlag'],f'^FOREVERHUD_{cls}_{module}',id)
                 gate=d['triggers'][max(k for k in d['triggers'] if isinstance(k,int))]['trigger'].get('custom','')
                 column=' | Tray | Column' in id or ' | Tray | Line' in id
@@ -466,7 +466,7 @@ class PackTests(unittest.TestCase):
             prefix=f"ForeverHUD | {c['name']}"
             mark=by_id[prefix+' | Tray | Row | Seal']
             self.assertEqual(by_id[prefix+' | Tray | Row']['controlledChildren'][0],mark['id'])
-            self.assertEqual((mark['width'],mark['displayIcon'],mark['iconSource'],mark['zoom'],mark['cooldown']),(ROW_SEAL,MEDIA+'crest-'+cls.lower(),0,0.12,False))
+            self.assertEqual((mark['width'],mark['displayIcon'],mark['iconSource'],mark['zoom'],mark['cooldown']),(ROW_SEAL,MEDIA+'glyph-'+cls.lower(),0,0.12,False))
             # 0.14.34: the crest alone, no ring, frame or text. 0.14.37: the
             # crest is the texture sub-region, on a clear icon whose box is as
             # tall (row, line) or as wide (column) as the other icons, because
@@ -476,7 +476,7 @@ class PackTests(unittest.TestCase):
                 seal=by_id[f'{prefix} | Tray | {name} | Seal']
                 art=[s for s in seal['subRegions'] if s['type']=='subtexture'][0]
                 self.assertEqual((seal['width'],seal['height'],seal['color'][3]),box+(0,),name)
-                self.assertEqual(art['textureTexture'],MEDIA+'crest-'+cls.lower())
+                self.assertEqual(art['textureTexture'],MEDIA+'glyph-'+cls.lower(),'0.14.38: the flat class glyph')
                 drawn=(seal['width']+2*art['xOffset'],seal['height']+2*art['yOffset'])
                 self.assertEqual(drawn,(ROW_SEAL+2*ROW_SEAL_PAD,)*2,name+': a square crest centred on the box')
                 others={(by_id[i]['width'],by_id[i]['height']) for i in by_id[f'{prefix} | Tray | {name}']['controlledChildren'][1:]}
@@ -884,6 +884,37 @@ class PackTests(unittest.TestCase):
             row=by_id[f"ForeverHUD | {c['name']} | Tray | Row"]['controlledChildren']
             self.assertEqual([id.split(' | ')[-1] for id in row[-3:]],['Well Fed missing','Sleeping bag missing','Install'],'The install cue stays last')
 
+    def test_warlock_stone_reminders(self):
+        # 0.14.38: Soulstone (buff missing and item cooldown ready, both
+        # native) and Healthstone (none carried, counted by the companion).
+        by_id={d['id']:d for d in self.regions}
+        places={'ForeverHUD | Warlock':'maintenance','ForeverHUD | Warlock | Tray | Row':'tray',
+            'ForeverHUD | Warlock | Tray | Column':'trayColumn','ForeverHUD | Warlock | Tray | Line':'trayLine'}
+        stones=sorted(id for id in by_id if id.endswith((' | Soulstone missing',' | Healthstone missing')))
+        self.assertEqual(stones,sorted(f'{base} | {name} missing' for base in places for name in ('Soulstone','Healthstone')))
+        for base,place in places.items():
+            soul=by_id[base+' | Soulstone missing'];health=by_id[base+' | Healthstone missing']
+            t=soul['triggers'][1]['trigger']
+            self.assertEqual((t['type'],t['event'],t['itemName'],t['genericShowOn'],t['use_genericShowOn']),
+                ('item','Cooldown Progress (Item)',5232,'showOnReady',True),base)
+            self.assertEqual(soul['triggers'][2]['trigger']['spellName'],693,base)
+            buff=soul['triggers'][3]['trigger']
+            self.assertEqual((buff['type'],buff['secretShowOn'],buff['auraRankSpellIDs'],buff['nativeFilters']),
+                ('secretAura','showOnMissing',[20707,20762,20763,20764,20765,27239],{}),base)
+            self.assertIn(f'Gate("{place}","WARLOCK") and ForeverHUD.Gate("stones","WARLOCK")',soul['triggers'][4]['trigger']['custom'],base)
+            self.assertEqual(health['triggers'][2]['trigger']['spellName'],6201,base)
+            gate=health['triggers'][3]['trigger']
+            self.assertIn(f'ForeverHUD.Gate("{place}","WARLOCK") and ForeverHUD.Gate("stones","WARLOCK") and ForeverHUD.NoHealthstone()',gate['custom'],base)
+            self.assertIn('BAG_UPDATE_DELAYED',gate['events'].split(),base)
+            for d,known in ((soul,693),(health,6201)):
+                self.assertEqual((d['triggers']['disjunctive'],d['iconSource'],d['cooldown']),('all',2,False),d['id'])
+                self.assertEqual((d['animation']['main']['alphaType'],d['animation']['main']['duration']),('alphaPulse',2.4),d['id'])
+                e=self.eligibility[d['id']]
+                self.assertEqual((e['module'],e['requires'],e['seeds']),('stones','tray' if place.startswith('tray') else place,[known]),d['id'])
+        core=(ROOT/'src/ForeverHUD/Core.lua').read_text(encoding='utf-8')
+        listed=re.search(r'E\.HEALTHSTONES = \{([^}]*)\}',core).group(1)
+        self.assertEqual([int(n) for n in re.findall(r'\d+',listed)],HEALTHSTONES,'The companion counts the same Healthstones')
+
     def test_pet_missing_reminder(self):
         # 0.13.12: native Conditions trigger, no living pet and not mounted.
         by_id={d['id']:d for d in self.regions}
@@ -1150,6 +1181,18 @@ class PackTests(unittest.TestCase):
                 self.assertEqual(image.getchannel('A').getextrema(),(0,255))
                 seals.append(hashlib.sha256(image.tobytes()).hexdigest())
         self.assertEqual(len(set(seals)),9,'Classes must have distinct painted emblems')
+        # 0.14.38: the flat class glyphs for the Minimal and Vertical styles.
+        glyphs=[]
+        for token in CLASSES:
+            with Image.open(media/('glyph-'+token.lower()+'.png')) as image:
+                self.assertEqual((image.size,image.mode),((256,256),'RGBA'))
+                self.assertEqual(image.getchannel('A').getextrema(),(0,255))
+                self.assertEqual(image.getpixel((0,0))[3],0,'Clear outside the glyph')
+                glyphs.append(hashlib.sha256(image.tobytes()).hexdigest())
+            self.assertTrue((media/('glyph-'+token.lower()+'.tga')).is_file())
+        self.assertEqual(len(set(glyphs)),9,'Classes must have distinct glyphs')
+        for name in ('class-glyphs','class-glyphs-source'):
+            self.assertTrue((ROOT/'assets/ai'/(name+'.png')).is_file())
         with Image.open(media/'icon-frame.png') as image:
             self.assertEqual(image.getpixel((image.width//2,image.height//2))[3],0,'Spell artwork remains visible through the border')
         for name in ('warlock-seal','resource-frame','class-seals-atlas','icon-frame'):

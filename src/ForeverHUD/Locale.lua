@@ -123,6 +123,7 @@ local strings = {
     ["Pet reminder"] = "宠物提醒",
     ["Well Fed reminder"] = "进食充分提醒",
     ["Sleeping bag reminder"] = "睡袋提醒",
+    ["Soulstone and Healthstone reminders"] = "灵魂石与治疗石提醒",
     ["General"] = "常规", ["Display"] = "显示", ["Reminders"] = "提醒", ["Combat"] = "战斗", ["Layout"] = "布局", ["Minimap"] = "小地图",
     ["HUD"] = "界面", ["Auras"] = "光环", ["HUD modules"] = "界面模块", ["Reminders and alerts"] = "提醒与提示音",
     ["Plans"] = "方案", ["Size"] = "大小",
@@ -167,12 +168,14 @@ E.modules = {
     {"fedMissing", "Well Fed reminder"},
     -- 0.14.31: Well-Rested (Cozy Sleeping Bag) missing, below level 60.
     {"bagMissing", "Sleeping bag reminder"},
+    -- 0.14.38: no Soulstone on you with its cooldown ready; no Healthstone carried (Warlock).
+    {"stones", "Soulstone and Healthstone reminders"},
     -- 0.14.28: the upkeep reminders (armor, Soul Link, aspects, shields...).
     {"upkeep", "Missing buff reminders"},
     -- 0.14.26: distance to the target on the seal (ranged classes).
     {"range", "Target distance"},
 }
 -- Modules only some classes have; the settings list hides them elsewhere.
-E.moduleClasses = {imbue = {WARLOCK = true, SHAMAN = true}, petMissing = {WARLOCK = true, HUNTER = true},
+E.moduleClasses = {imbue = {WARLOCK = true, SHAMAN = true}, petMissing = {WARLOCK = true, HUNTER = true}, stones = {WARLOCK = true},
     upkeep = {WARLOCK = true, MAGE = true, PRIEST = true, DRUID = true, HUNTER = true, PALADIN = true, SHAMAN = true},
     range = {HUNTER = true, WARLOCK = true, MAGE = true, PRIEST = true, DRUID = true, SHAMAN = true}}
