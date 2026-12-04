@@ -153,7 +153,7 @@ class PackTests(unittest.TestCase):
             self.assertNotIn(forbidden,code)
     def test_wow_texture_format(self):
         files=list((ROOT/'src/ForeverHUD/Media').glob('*.tga'))
-        self.assertEqual(len(files),48,'0.14.38: nine flat class glyphs; 0.14.14: nine class globe ornaments; 0.14.9: globe shade; 0.14.6: globe ring, band, liquid, shine and danger halo (0.12.1: the drawn shelf)')
+        self.assertEqual(len(files),48,'0.14.38: nine small class icons; 0.14.14: nine class globe ornaments; 0.14.9: globe shade; 0.14.6: globe ring, band, liquid, shine and danger halo (0.12.1: the drawn shelf)')
         for path in files:
             header=path.read_bytes()[:18]
             self.assertEqual(header[2],2,'Uncompressed true-color TGA')
@@ -476,7 +476,7 @@ class PackTests(unittest.TestCase):
                 seal=by_id[f'{prefix} | Tray | {name} | Seal']
                 art=[s for s in seal['subRegions'] if s['type']=='subtexture'][0]
                 self.assertEqual((seal['width'],seal['height'],seal['color'][3]),box+(0,),name)
-                self.assertEqual(art['textureTexture'],MEDIA+'glyph-'+cls.lower(),'0.14.38: the flat class glyph')
+                self.assertEqual(art['textureTexture'],MEDIA+'glyph-'+cls.lower(),'0.14.38: the simpler class icon (0.14.39: painted, no ring)')
                 drawn=(seal['width']+2*art['xOffset'],seal['height']+2*art['yOffset'])
                 self.assertEqual(drawn,(ROW_SEAL+2*ROW_SEAL_PAD,)*2,name+': a square crest centred on the box')
                 others={(by_id[i]['width'],by_id[i]['height']) for i in by_id[f'{prefix} | Tray | {name}']['controlledChildren'][1:]}
@@ -1181,7 +1181,8 @@ class PackTests(unittest.TestCase):
                 self.assertEqual(image.getchannel('A').getextrema(),(0,255))
                 seals.append(hashlib.sha256(image.tobytes()).hexdigest())
         self.assertEqual(len(set(seals)),9,'Classes must have distinct painted emblems')
-        # 0.14.38: the flat class glyphs for the Minimal and Vertical styles.
+        # 0.14.38: simpler class icons for the Minimal and Vertical styles;
+        # 0.14.39: painted objects with no ring, under the same names.
         glyphs=[]
         for token in CLASSES:
             with Image.open(media/('glyph-'+token.lower()+'.png')) as image:
@@ -1191,7 +1192,7 @@ class PackTests(unittest.TestCase):
                 glyphs.append(hashlib.sha256(image.tobytes()).hexdigest())
             self.assertTrue((media/('glyph-'+token.lower()+'.tga')).is_file())
         self.assertEqual(len(set(glyphs)),9,'Classes must have distinct glyphs')
-        for name in ('class-glyphs','class-glyphs-source'):
+        for name in ('class-emblems','class-emblems-source','warlock-emblem-options','warlock-emblem-options-source'):
             self.assertTrue((ROOT/'assets/ai'/(name+'.png')).is_file())
         with Image.open(media/'icon-frame.png') as image:
             self.assertEqual(image.getpixel((image.width//2,image.height//2))[3],0,'Spell artwork remains visible through the border')

@@ -42,18 +42,21 @@ in git history). The exported file names stay `globe-frame` and `globe-band`.
 The glass highlight (`globe-shine`) and the low-health danger ring
 (`globe-danger`) are small geometric SVG accents drawn in `scripts/media.py`.
 
-## Flat class glyphs (0.14.38)
+## Small class icons (0.14.38, repainted in 0.14.39)
 
-Generated on 2026-12-04 with Figma's image generator (the built-in `image_gen`
-tool was not available in that session), after the user chose "Flat class
-glyph" for the Minimal and Vertical styles' small class icon, knowing it spends
-Figma AI credits. One generation.
+For the Minimal and Vertical styles' small class icon. 0.14.38 used a sheet of
+flat white symbols tinted per class; the user found them comical in game, so
+those masters were removed (they stay in git history).
 
-- `class-glyphs-source.png`: the raw download, a 3x3 sheet of white symbols with a black outline on flat `#FF00FF`, in reading order Warrior, Mage, Priest, Rogue, Druid, Hunter, Shaman, Paladin, Warlock.
-- `class-glyphs.png`: the same sheet keyed with `scripts/chroma.py --magenta`.
-- `class-glyphs.prompt.txt`: the exact prompt.
+0.14.39, generated on 2026-12-04 with Figma's image generator (the built-in
+`image_gen` tool was not available in that session). The user asked for the
+redesign to be shown in chat first, chose style "A Painted" from four Warlock
+options, then approved the nine-class set. Two generations, on flat `#00FF00`,
+keyed with `scripts/chroma.py`; raw downloads are the `*-source.png` files.
 
-`scripts/media.py` cuts the nine cells, trims them and multiplies each by its
-class colour from `src/catalog.py` (white becomes the class colour, the outline
-stays black), exporting `glyph-<class>`. This is the one place the script
-colours art; the shapes are not redrawn.
+- `warlock-emblem-options.png`: the four-style sheet (painted, medallion, crystal sigil, sharp silhouette). Only the top-left cell, the painted skull, is used.
+- `class-emblems.png`: a 4x2 sheet in that style, in reading order Warrior, Mage, Priest, Rogue, Druid, Hunter, Shaman, Paladin.
+- `warlock-emblem-options.prompt.txt`, `class-emblems.prompt.txt`: the exact prompts.
+
+`scripts/media.py` cuts the cells, drops stray specks left at the sheet's cell
+borders, trims and exports `glyph-<class>`. It does not tint or redraw them.

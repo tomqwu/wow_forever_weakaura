@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.39 — 2026-12-04 (prerelease)
+
+User (screenshot of the 0.14.38 flat skull in game): "hahahaha it's funny, redesign 1st in here then send to the game addon asaset"; shown four Warlock styles, chose "A Painted"; shown all nine classes, "Ship it".
+
+- **Painted class icon in Minimal and Vertical.** The small class icon is now one painted object per class with no ring: horned helm (Warrior), crystal (Mage), gold cross (Priest), hood and daggers (Rogue), stag skull (Druid), wolf head (Hunter), totem mask (Shaman), warhammer (Paladin), horned skull (Warlock). It replaces the flat symbols of 0.14.38. Size, place and clicks are unchanged.
+- Bars, Globes, the settings header and the minimap button keep the full painted crest.
+- Only the nine icon files changed. Restart the game client after updating so it loads them, then choose **Update Auras** in `/fa` for your class.
+- Not yet checked in game.
+
 ## 0.14.38 — 2026-12-04 (prerelease)
 
 User (screenshot of the Vertical column in game, 0.14.37): "I thought you are making class icon in minimlism theme a bit different, it's too complicate in small icon"; chose "Flat class glyph". Then: "also for buff reminder, add warlock specific link Soul stone not applied or not in CD (in case cast to someone else?), Healthstone not in inventory or ready to use".
