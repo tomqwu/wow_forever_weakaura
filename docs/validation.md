@@ -2,6 +2,15 @@
 
 Sections below 0.4.0 describe releases made under the Eclipse name and keep the names those releases used.
 
+## 0.14.39 (prerelease) — painted class icon in Minimal and Vertical
+
+- **Request (user, 2026-12-04, screenshot of 0.14.38 in the Vertical style):** "hahahaha it's funny, redesign 1st in here then send to the game addon asaset". Shown four Warlock styles in chat (painted, medallion, crystal sigil, sharp silhouette), the user chose "A Painted"; shown all nine classes in that style, the user said "Ship it".
+- **Game evidence (2026-12-04, that screenshot, 0.14.38, Vertical, folded, Warlock):** the flat violet skull shows at the top of the column, centred over the Soul Shard counter (23) and one more icon. So the client loads the `glyph-<class>` texture on the small seal. The user found the flat design comical.
+- **Change:** `scripts/media.py` exports the same nine `glyph-<class>` files from new painted masters: eight classes from a 4x2 sheet (`assets/ai/class-emblems.png`) and the Warlock from the top-left cell of the four-style sheet the user chose from (`assets/ai/warlock-emblem-options.png`), both keyed from flat green. Stray specks from the sheet's cell borders are dropped (connected patches under 2% of the largest); nothing is tinted or redrawn. The 0.14.38 flat masters are removed from `assets/ai/` (they stay in git history).
+- **Unchanged:** display data apart from the build number; the seal's box, overhang and button; the crest elsewhere; the 0.14.38 reminders.
+- **Mock evidence:** `tests/test_pack.py` (nine distinct 256 px RGBA files with clear corners, masters present, the three small seals use them); the nine-class sheet was reviewed by the user in chat before release.
+- **Not checked in game:** the painted icons at 52 px in the client. The 0.14.38 Soulstone and Healthstone reminders are also still unchecked.
+
 ## 0.14.38 (prerelease) — flat class glyph in Minimal and Vertical; Warlock Soulstone and Healthstone reminders
 
 - **Requests (user, 2026-12-04):** with a screenshot of the 0.14.37 Vertical column, "I thought you are making class icon in minimlism theme a bit different, it's too complicate in small icon"; asked what should replace it, chose "Flat class glyph". Then "also for buff reminder, add warlock specific link Soul stone not applied or not in CD (in case cast to someone else?), Healthstone not in inventory or ready to use".

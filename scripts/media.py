@@ -12,7 +12,6 @@ from PIL import Image, ImageChops, ImageDraw, ImageOps
 ROOT = Path(__file__).resolve().parents[1]
 MASTERS = ROOT / 'assets/ai'
 ATLAS_CLASSES = ('WARRIOR','MAGE','PRIEST','ROGUE','DRUID','HUNTER','SHAMAN','PALADIN')
-GLYPH_CLASSES = ATLAS_CLASSES + ('WARLOCK',)
 
 def export(directory, name, image, size, padding=0, trim=True):
     image = image.convert('RGBA')
@@ -28,6 +27,28 @@ def export(directory, name, image, size, padding=0, trim=True):
     canvas.alpha_composite(image,((size[0]-image.width)//2,(size[1]-image.height)//2))
     canvas.save(directory/(name+'.png'))
     canvas.save(directory/(name+'.tga'),compression=None)
+
+def solid(image, floor=0.02):
+    """Clear every connected patch of visible pixels smaller than floor times
+    the largest one: the stray specks a generated sheet leaves at its cell
+    borders. Pixels in the patches that stay are untouched."""
+    image=image.convert('RGBA')
+    width,height=image.size
+    alpha=image.getchannel('A').tobytes()
+    label=[0]*(width*height); sizes=[0]
+    for start in range(width*height):
+        if alpha[start]<=8 or label[start]: continue
+        sizes.append(0); n=len(sizes)-1; label[start]=n; stack=[start]
+        while stack:
+            at=stack.pop(); sizes[n]+=1
+            x=at%width
+            for step,ok in ((-1,x>0),(1,x<width-1),(-width,at>=width),(width,at<width*(height-1))):
+                to=at+step
+                if ok and alpha[to]>8 and not label[to]: label[to]=n; stack.append(to)
+    keep=max(sizes)*floor
+    mask=Image.frombytes('L',image.size,bytes(255 if (not n and alpha[i]<=8) or sizes[n]>=keep else 0 for i,n in enumerate(label)))
+    image.putalpha(ImageChops.multiply(image.getchannel('A'),mask))
+    return image
 
 def vector(directory,name,body,width,height):
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}">{body}</svg>'
@@ -50,20 +71,26 @@ def build(directory,classes):
         export(directory,'crest-'+token.lower(),seal,(256,256),padding=8)
         export(directory,'chassis-'+token.lower(),frame,(1024,256))
     export(directory,'icon-frame',Image.open(MASTERS/'icon-frame.png'),(128,128),trim=False)
-    # 0.14.38 (user: "it's too complicate in small icon", chose "Flat class
-    # glyph"): one flat symbol per class for the Minimal and Vertical styles'
-    # small class icon. The master is a 3x3 sheet (Figma generator, white
-    # with a black outline on flat magenta, keyed by scripts/chroma.py
-    # --magenta). Each cell is cut, trimmed and multiplied by the class
-    # colour: white becomes the class colour, the black outline stays black.
-    from catalog import CLASSES
-    sheet=Image.open(MASTERS/'class-glyphs.png').convert('RGBA')
+    # 0.14.38 (user: "it's too complicate in small icon"): a simpler class
+    # icon for the Minimal and Vertical styles' small seal, first as flat
+    # glyphs. 0.14.39 (user, on the flat skull in game: "it's funny, redesign
+    # 1st in here then send to the game addon asaset", then picked "A
+    # Painted" and "Ship it"): one painted object per class with no ring.
+    # Masters from the Figma generator on flat green, keyed by
+    # scripts/chroma.py: a 4x2 sheet of eight classes, and the Warlock from
+    # the top-left cell of the four-style sheet the user chose from. The
+    # exported name stays glyph-<class>. Specks left by the sheet's cell
+    # borders are dropped (solid() below); the art is not redrawn or tinted.
+    emblems=Image.open(MASTERS/'class-emblems.png').convert('RGBA')
+    options=Image.open(MASTERS/'warlock-emblem-options.png').convert('RGBA')
     for token in classes:
-        i=GLYPH_CLASSES.index(token)
-        col,row=i%3,i//3
-        cell=sheet.crop((round(col*sheet.width/3),round(row*sheet.height/3),round((col+1)*sheet.width/3),round((row+1)*sheet.height/3)))
-        tint=Image.new('RGBA',cell.size,CLASSES[token]['color'])
-        export(directory,'glyph-'+token.lower(),ImageChops.multiply(cell,tint),(256,256),padding=16)
+        if token=='WARLOCK':
+            cell=options.crop((0,0,options.width//2,options.height//2))
+        else:
+            i=ATLAS_CLASSES.index(token)
+            col,row=i%4,i//4
+            cell=emblems.crop((round(col*emblems.width/4),round(row*emblems.height/2),round((col+1)*emblems.width/4),round((row+1)*emblems.height/2)))
+        export(directory,'glyph-'+token.lower(),solid(cell),(256,256),padding=16)
     # 0.14.6 globe style. Masters generated with Figma's image generator on a
     # flat green background and keyed once by scripts/chroma.py (prompts and
     # raw downloads beside them). The ring keeps its full canvas so the liquid

@@ -10,15 +10,15 @@ Use the combined import for a fresh nine-class installation or to update an exis
 
 | Group | Import | Characters | Displays |
 | --- | --- | ---: | ---: |
-| Core | [ForeverHUD-Core.txt](ForeverHUD-Core.txt) | 7,446 | 20 |
+| Core | [ForeverHUD-Core.txt](ForeverHUD-Core.txt) | 7,448 | 20 |
 | Warlock | [ForeverHUD-Warlock.txt](ForeverHUD-Warlock.txt) | 22,744 | 209 |
-| Warrior | [ForeverHUD-Warrior.txt](ForeverHUD-Warrior.txt) | 21,318 | 210 |
+| Warrior | [ForeverHUD-Warrior.txt](ForeverHUD-Warrior.txt) | 21,320 | 210 |
 | Mage | [ForeverHUD-Mage.txt](ForeverHUD-Mage.txt) | 16,596 | 148 |
 | Priest | [ForeverHUD-Priest.txt](ForeverHUD-Priest.txt) | 16,444 | 147 |
-| Rogue | [ForeverHUD-Rogue.txt](ForeverHUD-Rogue.txt) | 16,625 | 146 |
+| Rogue | [ForeverHUD-Rogue.txt](ForeverHUD-Rogue.txt) | 16,622 | 146 |
 | Druid | [ForeverHUD-Druid.txt](ForeverHUD-Druid.txt) | 17,981 | 160 |
 | Hunter | [ForeverHUD-Hunter.txt](ForeverHUD-Hunter.txt) | 18,918 | 164 |
-| Shaman | [ForeverHUD-Shaman.txt](ForeverHUD-Shaman.txt) | 16,664 | 145 |
+| Shaman | [ForeverHUD-Shaman.txt](ForeverHUD-Shaman.txt) | 16,662 | 145 |
 | Paladin | [ForeverHUD-Paladin.txt](ForeverHUD-Paladin.txt) | 15,954 | 143 |
 
 ## 简体中文
@@ -31,13 +31,13 @@ Use the combined import for a fresh nine-class installation or to update an exis
 
 | 分组 | 导入文件 | 字符数 | 显示数量 |
 | --- | --- | ---: | ---: |
-| 核心 | [ForeverHUD-Core.txt](ForeverHUD-Core.txt) | 7,446 | 20 |
+| 核心 | [ForeverHUD-Core.txt](ForeverHUD-Core.txt) | 7,448 | 20 |
 | 术士 | [ForeverHUD-Warlock.txt](ForeverHUD-Warlock.txt) | 22,744 | 209 |
-| 战士 | [ForeverHUD-Warrior.txt](ForeverHUD-Warrior.txt) | 21,318 | 210 |
+| 战士 | [ForeverHUD-Warrior.txt](ForeverHUD-Warrior.txt) | 21,320 | 210 |
 | 法师 | [ForeverHUD-Mage.txt](ForeverHUD-Mage.txt) | 16,596 | 148 |
 | 牧师 | [ForeverHUD-Priest.txt](ForeverHUD-Priest.txt) | 16,444 | 147 |
-| 盗贼 | [ForeverHUD-Rogue.txt](ForeverHUD-Rogue.txt) | 16,625 | 146 |
+| 盗贼 | [ForeverHUD-Rogue.txt](ForeverHUD-Rogue.txt) | 16,622 | 146 |
 | 德鲁伊 | [ForeverHUD-Druid.txt](ForeverHUD-Druid.txt) | 17,981 | 160 |
 | 猎人 | [ForeverHUD-Hunter.txt](ForeverHUD-Hunter.txt) | 18,918 | 164 |
-| 萨满祭司 | [ForeverHUD-Shaman.txt](ForeverHUD-Shaman.txt) | 16,664 | 145 |
+| 萨满祭司 | [ForeverHUD-Shaman.txt](ForeverHUD-Shaman.txt) | 16,662 | 145 |
 | 圣骑士 | [ForeverHUD-Paladin.txt](ForeverHUD-Paladin.txt) | 15,954 | 143 |

@@ -16,7 +16,7 @@ from catalog import (CLASSES, candidates, RANKS, PLANS, SCHOOLS, PREPARATION, EF
     HEATING_UP, FINGERS_OF_FROST, MISSILE_BARRAGE, MAELSTROM_WEAPON,
     HEALTH_COLOR, PET_HEALTH_COLOR, UNKNOWN_RESOURCE_COLOR, RESOURCE_STYLES)
 
-VERSION = "0.14.38"
+VERSION = "0.14.39"
 TITLE = "ForeverHUD"
 MEDIA = "Interface\\AddOns\\ForeverHUD\\Media\\"
 EVENTS = "PLAYER_ENTERING_WORLD PLAYER_REGEN_DISABLED PLAYER_REGEN_ENABLED PLAYER_TARGET_CHANGED UPDATE_SHAPESHIFT_FORM FOREVERHUD_UPDATE FA_OPTIONS_CLOSED"
@@ -1211,7 +1211,8 @@ def generate():
             if sub.get('type')=='subtext': sub['text_visible']=False
             if sub.get('type')=='subtexture':
                 # 0.14.38 (user: "it's too complicate in small icon"): the
-                # flat class glyph here; the painted crest stays on the large
+                # simpler class icon here (0.14.39: a painted object with no
+                # ring, same file name); the painted crest stays on the large
                 # seals, the settings header and the minimap button.
                 sub.update(textureTexture=MEDIA+'glyph-'+cls.lower(),xOffset=ROW_SEAL_PAD,yOffset=ROW_SEAL_PAD+(ROW_SEAL-TRAY_ICON)//2)
         mark['triggers'][2]['trigger']['custom']=(f'function() return ForeverHUD and ForeverHUD.Gate("tray","{cls}") '
