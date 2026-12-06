@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.40 — 2026-12-06 (prerelease)
+
+User (screenshot of the folded Vertical style in game, Warlock, "Hellfire 5-10 yd" drawn across a cooldown icon): "overlapping?"
+
+- **Target distance no longer overlaps the cooldowns in Minimal and Vertical.** With the small class icon, the distance text and the folded cooldown wing both sat right above the icon. The text now has its own line directly above the class icon; the cooldowns and the suggestion row start above that line.
+- The extra line is kept only for classes that show a target distance and while **Target distance** is switched on. Bars and Globes are unchanged.
+- Companion only: no display data changed apart from the build number. Choose **Update Auras** in `/fa` for your class after updating.
+- Not yet checked in game.
+
 ## 0.14.39 — 2026-12-04 (prerelease)
 
 User (screenshot of the 0.14.38 flat skull in game): "hahahaha it's funny, redesign 1st in here then send to the game addon asaset"; shown four Warlock styles, chose "A Painted"; shown all nine classes, "Ship it".

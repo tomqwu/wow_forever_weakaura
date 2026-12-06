@@ -190,7 +190,7 @@ do
     ForeverAuras.GetData=function(id)return id:find(' | Tray | Row | Seal',1,true) and {id=id} or nil end
     E.PlaceHandle()
     check(E.HasRowSeal() and E.TrayVariant()==nil and E.handle.point[2]==UIParent,'Minimal, older group: the button stays on the HUD anchor')
-    check(math.abs(root.y-(13+52/2+10))<1e-9,'Minimal: the target distance sits above the row')
+    check(math.abs(root.y-(13+52/2+2+14/2))<1e-9,'Minimal: the target distance sits on its own line above the row (0.14.40)')
     E.Hover(true);check(not E.peeking and not S.open,'Minimal centred row seal: no hover ghost')
     E.Hover(false)
     -- 0.14.35: the line starts at the class icon on the HUD anchor, so the

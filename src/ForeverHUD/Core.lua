@@ -5,7 +5,7 @@ ForeverHUD = E
 -- v0.3.2 strings compare this field literally. Preserve that bridge while
 -- allowing class imports to update independently with this compatible helper.
 E.version = "0.3.2"
-E.releaseVersion = "0.14.39"
+E.releaseVersion = "0.14.40"
 E.importAPI = 2
 E.rootID = "ForeverHUD"
 -- Since 0.5.0 displays every class shares live in one Core group; each class
@@ -478,12 +478,22 @@ function E.PlaceHandle()
     local id = api and api.GetRegion and E.DisplayID and E.DisplayID("Target distance")
     local region = id and api.GetRegion(id)
     local drop = E.HandleY() - E.RANGE_DROP*E.SealScale()
-    -- With the seal in the row, the distance sits just above the row.
-    if rowSeal then drop = 13 + E.ROW_SEAL*E.TrayScale()/2 + 10 end
+    -- With the seal in the row, the distance sits just above the row, on
+    -- the line E.RangeLine() keeps clear under the folded wing.
+    if rowSeal then drop = 13 + E.ROW_SEAL*E.TrayScale()/2 + 2 + E.RANGE_LINE/2 end
     if region and region.SetOffset then region:SetOffset(0, drop) end
 end
 -- Matches RANGE_DROP in scripts/build.py.
 E.RANGE_DROP = 31
+-- 0.14.40 (user screenshot, Vertical: "overlapping?"): with the class icon in
+-- the row, the distance text and the folded wing both sat right above it.
+-- The wing and the suggestions now start one text line higher.
+E.RANGE_LINE = 14
+function E.RangeLine()
+    local p = E.Profile()
+    if not p or p.range == false or not E.HasRowSeal() then return 0 end
+    return installed(E.DisplayID("Target distance")) and E.RANGE_LINE or 0
+end
 -- "28-30 yd", or "40+ yd" past the last range LibRangeCheck can tell.
 -- 0.14.27: Warlocks pass E.HELLFIRE_YD; within it the text leads with the
 -- client's own Hellfire name ("Hellfire 8-10 yd").
