@@ -304,7 +304,8 @@ function S.ApplyLayout()
     -- mini wing sits 4 px above that row and the suggestions 4 px above it.
     local rowSeal=E.HasRowSeal and E.HasRowSeal() or false
     local miniY=S.MINI_Y
-    if rowSeal then edge=2;miniY=S.SEAL_BARS+E.ROW_SEAL*E.TrayScale()/2+4+S.ICON*S.MINI_SCALE/2 end
+    -- 0.14.40: one text line higher when the target distance shows there.
+    if rowSeal then edge=2;miniY=S.SEAL_BARS+E.ROW_SEAL*E.TrayScale()/2+4+(E.RangeLine and E.RangeLine() or 0)+S.ICON*S.MINI_SCALE/2 end
     for id,position in pairs(S.positions) do
         local region=api.GetRegion(id)
         -- Ordinary spell displays only, never root ancestry or native aura

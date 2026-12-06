@@ -112,6 +112,19 @@ do
         E.Profile().frameStyle='Minimal';S.ApplyLayout()
         check(E.HasRowSeal() and E.RowSeal() and E.TrayY()==13 and tray.scale==1 and tray.y==13,'Minimal with the row seal: the tray row sits on the seal line')
         check(near(sb.y*0.6+80,13+52/2+4+12) and sb.x<0 and near(row.y-16,13+52/2+4+24+4),'Minimal with the row seal: mini wing above the row, suggestions above the wing')
+        -- 0.14.40: the target distance takes a line between the class icon
+        -- and the wing; the wing and suggestions start above it.
+        do
+            local distID='ForeverHUD | Warlock | Target distance'
+            local before=ForeverAuras.GetData
+            ForeverAuras.GetData=function(id)if id==distID then return {id=id} end return before(id) end
+            S.ApplyLayout()
+            check(E.RangeLine()==14 and near(sb.y*0.6+80,13+52/2+4+14+12) and near(row.y-16,13+52/2+4+14+24+4),'Row seal with the target distance: wing and suggestions one text line higher')
+            E.Profile().range=false;S.ApplyLayout()
+            check(E.RangeLine()==0 and near(sb.y*0.6+80,13+52/2+4+12),'Target distance off: no extra line')
+            E.Profile().range=true
+            ForeverAuras.GetData=before;S.ApplyLayout()
+        end
         E.Profile().tray=false;check(not E.HasRowSeal(),'No tray, no row seal')
         E.Profile().tray=true
         -- 0.14.34 Vertical: Minimal with the icons in a column. An older

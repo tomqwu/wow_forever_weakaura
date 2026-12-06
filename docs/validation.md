@@ -1,6 +1,16 @@
-# Validation for 0.14.39
+# Validation for 0.14.40
 
 Sections below 0.4.0 describe releases made under the Eclipse name and keep the names those releases used.
+
+## 0.14.40 (prerelease) — target distance clear of the folded wing in Minimal and Vertical
+
+- **Request (user, 2026-12-06, screenshot):** "overlapping?"
+- **Game evidence (2026-12-06, that screenshot, 0.14.39, Vertical, folded, Warlock with a target):** the painted horned skull shows on the small seal in the client. "Hellfire 5-10 yd" is drawn across the lower half of a folded wing icon (showing 1:41) right above the skull; two more wing icons sit to its left and a suggestion above.
+- **Cause:** with the seal in the row, `E.PlaceHandle` put the distance text 10 px above the seal's top edge and `S.ApplyLayout` put the folded wing 4 px above the same edge, its first icon 2 px left of centre.
+- **Change (companion only):** `E.RangeLine()` returns `E.RANGE_LINE` (14 px) when the row seal shows, the `range` module is on and the class group has a Target distance display, otherwise 0. The text is centred on that line (2 px above the seal); the folded wing, and the suggestions above it, start that much higher.
+- **Unchanged:** display data apart from the build number; Bars and Globes; the layout for classes without a target distance or with it switched off.
+- **Mock evidence:** `tests/selection.lua` (wing and suggestion offsets with and without the Target distance display, and with the module off).
+- **Not checked in game:** the new spacing. The 14 px line is sized for the 11 px outlined font, not measured in the client.
 
 ## 0.14.39 (prerelease) — painted class icon in Minimal and Vertical
 
