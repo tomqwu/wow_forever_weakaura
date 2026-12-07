@@ -60,24 +60,52 @@ function D.ScanBook()
         end
     end
 end
+-- 0.14.41 (user BugSack capture: Blizzard_CooldownViewer errors "while
+-- execution tainted by 'ForeverHUD'" and a blocked
+-- RightManagedFrameContainer:ClearAllPoints()): the data provider's methods
+-- rebuild its cache when it is stale (CheckBuildDisplayData), and a cache
+-- built from addon code taints every native viewer that reads it. So the
+-- cache is only read, field by field, and never through a provider method.
+-- While it is stale the scan uses the client API's default order and looks
+-- again a few times; Blizzard's own viewers rebuild the cache.
+D.STALE_DELAY,D.STALE_TRIES=3,5
+local function cdmCache()
+    local settings=CooldownViewerSettings
+    local provider=type(settings)=='table' and settings.dataProvider or CooldownViewerDataProvider
+    if type(provider)~='table' then return nil,false end
+    local data=provider.displayData
+    if provider.displayDataDirty~=false or type(data)~='table' or type(data.orderedCooldownIDs)~='table'
+        or type(data.cooldownInfoByID)~='table' then return nil,true end
+    return data,false
+end
 function D.ScanCDM()
     D.cdm,D.cdmOrder,D.cdmRank,D.cdmReady={},{},{},false
     local api=C_CooldownViewer
     if not api or not Enum or not Enum.CooldownViewerCategory then return end
-    -- The same public data provider used by the native viewers includes saved
-    -- ordering and Hidden placement. Never inspect viewer frames or cooldowns.
-    local settings=CooldownViewerSettings
-    local provider=settings and E.Call(settings.GetDataProvider,settings) or CooldownViewerDataProvider
-    local ordered=provider and provider.GetOrderedCooldownIDsForCategory
+    -- The cache the native viewers use includes saved ordering and Hidden
+    -- placement. Never inspect viewer frames or cooldowns.
+    local data,stale=cdmCache()
+    if D.staleTimer then D.staleTimer:Cancel();D.staleTimer=nil end
+    if not stale then D.staleTries=0
+    elseif (D.staleTries or 0)<D.STALE_TRIES and C_Timer and C_Timer.NewTimer then
+        D.staleTries=(D.staleTries or 0)+1
+        D.staleTimer=C_Timer.NewTimer(D.STALE_DELAY,function() D.staleTimer=nil;D.Schedule() end)
+    end
     for name,category in pairs(Enum.CooldownViewerCategory) do
-        local ids=ordered and E.Call(ordered,provider,category,false)
-        local arranged=type(ids)=='table'
-        if not arranged then ids=E.Call(api.GetCooldownViewerCategorySet,category,false) end
+        local ids
+        local arranged=data~=nil
+        if arranged then
+            ids={}
+            for _,id in ipairs(data.orderedCooldownIDs) do
+                local info=data.cooldownInfoByID[id]
+                if type(info)=='table' and E.Readable(info.category) and info.category==category then ids[#ids+1]=id end
+            end
+        else ids=E.Call(api.GetCooldownViewerCategorySet,category,false) end
         if type(ids)=="table" then
             if name=='Essential' then D.cdmReady=true end
             D.cdmOrder[name]={}
             for _,id in ipairs(ids) do
-                local info=E.Number(id) and (arranged and E.Call(provider.GetCooldownInfoForID,provider,id)
+                local info=E.Number(id) and (arranged and data.cooldownInfoByID[id]
                     or E.Call(api.GetCooldownViewerCooldownInfo,id))
                 if type(info)=="table" and E.Readable(info.isKnown) and info.isKnown==true
                     and E.Readable(info.isInvisible) and info.isInvisible~=true then
@@ -219,6 +247,8 @@ function D.Stop()
     D.settleRemaining=nil
     if E.selection then E.selection.Stop() end
     if D.timer then D.timer:Cancel(); D.timer=nil end
+    if D.staleTimer then D.staleTimer:Cancel(); D.staleTimer=nil end
+    D.staleTries=nil
     for _,event in ipairs(refreshEvents) do frame:UnregisterEvent(event) end
     D.eligible,D.spells,D.byID,D.cdm,D.requested,D.cdmOrder,D.awaiting={},{},{},{},{},{},{}
     D.firstAsk=nil

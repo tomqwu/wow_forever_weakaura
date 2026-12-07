@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.41 — 2026-12-07 (prerelease)
+
+User (BugSack capture): "AddOn 'ForeverHUD' tried to call the protected function 'RightManagedFrameContainer:ClearAllPoints()'" and "CooldownViewerItemData.lua:837: attempt to perform boolean test on local 'hasTotem' (a secret boolean value, while execution tainted by 'ForeverHUD')" (x36).
+
+- **Fixed: Blizzard Cooldown Manager errors blamed on ForeverHUD.** To follow your saved Cooldown Manager order, ForeverHUD asked Blizzard's data provider for it. When that provider's cache was out of date (after learning a spell or changing equipment, for example) the request rebuilt the cache from addon code, and the game then treated the Cooldown Manager as tainted: its updates failed on protected combat values and a frame move was blocked. ForeverHUD now only reads the cache and never asks the provider to build it.
+- While the cache is out of date, ForeverHUD uses the game's default cooldown order and looks again up to five times, three seconds apart; your saved order returns once the game has rebuilt its cache.
+- Companion only: no display data changed apart from the build number. `/reload` after updating; errors already recorded stay in BugSack until you clear them.
+- Not yet checked in game.
+
 ## 0.14.40 — 2026-12-06 (prerelease)
 
 User (screenshot of the folded Vertical style in game, Warlock, "Hellfire 5-10 yd" drawn across a cooldown icon): "overlapping?"

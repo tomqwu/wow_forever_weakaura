@@ -119,15 +119,38 @@ local arranged={
     [14]={spellID=501,isKnown=true,isInvisible=true,category=0},
     [15]={isKnown=true,equipSlot=13,category=4},
 }
-local provider={GetOrderedCooldownIDsForCategory=function(_,category,unknown)
-    assert(unknown==false)
-    return ({[0]={13,14,10},[1]={11},[-1]={12},[4]={15}})[category] or {}
-end,GetCooldownInfoForID=function(_,id)return arranged[id]end}
-CooldownViewerSettings={GetDataProvider=function()return provider end}
+-- 0.14.41: the provider's cache is read as plain fields. Calling any of its
+-- methods can rebuild that cache from addon code and taint the native viewers.
+local called=0
+local function forbidden()called=called+1;error('provider method called')end
+local provider={displayDataDirty=false,displayData={orderedCooldownIDs={13,14,10,11,12,15},cooldownInfoByID=arranged},
+    GetOrderedCooldownIDsForCategory=forbidden,GetCooldownInfoForID=forbidden,GetOrderedCooldownIDs=forbidden,CheckBuildDisplayData=forbidden}
+CooldownViewerSettings={dataProvider=provider,GetDataProvider=forbidden}
 D.ScanCDM()
 check(D.cdmReady and D.cdmOrder.Essential[1]==10 and #D.cdmOrder.Essential==1,'Native saved order filters unlearned/invisible identities')
 check(D.cdm[11].category=='Utility' and D.cdm[12].category=='HiddenActive','Provider placement overrides raw default categories')
 check(D.cdm[15].item and D.cdm[15].category=='EquipSlotEssential','Native equipped items need no guessed spell identity')
+check(called==0 and D.staleTries==0 and not D.staleTimer,'A fresh native cache is read without calling the provider')
+-- A stale cache is left for Blizzard to rebuild: default order from the
+-- client API meanwhile, and a bounded number of later looks.
+do
+    local sets,infos=C_CooldownViewer.GetCooldownViewerCategorySet,C_CooldownViewer.GetCooldownViewerCooldownInfo
+    C_CooldownViewer.GetCooldownViewerCategorySet=function(category)return category==0 and {10} or {}end
+    C_CooldownViewer.GetCooldownViewerCooldownInfo=function(id)return arranged[id]end
+    provider.displayDataDirty=true
+    D.ScanCDM()
+    check(called==0 and D.cdmReady and D.cdmOrder.Essential[1]==10 and D.cdm[11]==nil,'A stale native cache is not rebuilt: the client API order is used')
+    check(D.staleTries==1 and D.staleTimer and D.staleTimer.delay==D.STALE_DELAY,'A stale native cache schedules another look')
+    local first=D.staleTimer
+    for _=1,10 do D.ScanCDM() end
+    check(first.cancelled and D.staleTries==D.STALE_TRIES and not D.staleTimer,'Looks at a stale cache are bounded and never stack')
+    provider.displayDataDirty=nil;provider.displayData=nil;D.ScanCDM()
+    check(called==0 and D.cdm[11]==nil,'A cache that was never built is not built either')
+    provider.displayDataDirty=false;provider.displayData={orderedCooldownIDs={13,14,10,11,12,15},cooldownInfoByID=arranged}
+    D.ScanCDM()
+    check(called==0 and D.staleTries==0 and D.cdm[11].category=='Utility','A rebuilt cache is read again and resets the looks')
+    C_CooldownViewer.GetCooldownViewerCategorySet,C_CooldownViewer.GetCooldownViewerCooldownInfo=sets,infos
+end
 local callback,removed
 EventRegistry={RegisterCallback=function(_,event,fn,owner)callback={event=event,fn=fn,owner=owner}end,
     UnregisterCallback=function(_,event,owner)removed=event=='CooldownViewerSettings.OnDataChanged' and owner==D end}
