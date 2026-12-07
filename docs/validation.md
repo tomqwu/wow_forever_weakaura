@@ -1,6 +1,16 @@
-# Validation for 0.14.40
+# Validation for 0.14.41
 
 Sections below 0.4.0 describe releases made under the Eclipse name and keep the names those releases used.
+
+## 0.14.41 (prerelease) — Cooldown Manager cache is read, never built
+
+- **Report (user, 2026-12-07, BugSack capture):** `[ADDON_ACTION_BLOCKED] AddOn 'ForeverHUD' tried to call the protected function 'RightManagedFrameContainer:ClearAllPoints()'` (x1) and `Blizzard_CooldownViewer/CooldownViewerItemData.lua:837: attempt to perform boolean test on local 'hasTotem' (a secret boolean value, while execution tainted by 'ForeverHUD')` (x36).
+- **Game evidence (saved `!BugGrabber` log, read only, entries of 2026-12-06):** six more Cooldown Manager errors tainted by ForeverHUD, all inside the native viewers' own event handlers (`CacheChargeValues`, `RegisterAuraInstanceIDItemFrame`, `CheckAuraAddedAlertTriggers`, `GetUnitAuras`, `CheckCacheCooldownValuesFromSpellCooldown`), one reached through `EditModeSystemTemplates` `SetShown`. No ForeverHUD function is on any stack.
+- **Cause (public retail source of `Blizzard_CooldownViewer`, whose line numbers sit within ten lines of the client's; the Forever client's own source was not available):** `D.ScanCDM` called `GetOrderedCooldownIDsForCategory` and `GetCooldownInfoForID` on the settings data provider. Both run `CheckBuildDisplayData`, which rebuilds `displayData` when `SPELLS_CHANGED`, `PLAYER_EQUIPMENT_CHANGED` and similar events have marked it dirty. Discovery refreshes on the same events, so it could be the first caller; the cache was then built in addon execution and every viewer that read it (`CooldownViewer.lua` asks the same provider) ran tainted.
+- **Change (companion only):** `D.ScanCDM` reads `CooldownViewerSettings.dataProvider.displayData` (`orderedCooldownIDs`, `cooldownInfoByID`) as plain fields and only while `displayDataDirty` is `false`. It calls no provider or settings method. A stale or missing cache gives the client API's default category sets, and up to `D.STALE_TRIES` (5) further scans `D.STALE_DELAY` (3 s) apart.
+- **Unchanged:** display data apart from the build number; the cast bar ownership code; what the scan records for each cooldown.
+- **Mock evidence:** `tests/discovery.lua` (every provider method raises if called; fresh, stale, never-built and rebuilt caches; the retries are bounded and do not stack).
+- **Not checked in game:** that the errors stop, and that the Forever client's provider keeps these field names. If it does not, the HUD falls back to the default cooldown order instead of the saved one. The blocked `ClearAllPoints` is attributed to the same taint from the saved stacks, not reproduced.
 
 ## 0.14.40 (prerelease) — target distance clear of the folded wing in Minimal and Vertical
 
