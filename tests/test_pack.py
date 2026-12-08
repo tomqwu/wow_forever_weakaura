@@ -737,11 +737,12 @@ class PackTests(unittest.TestCase):
         self.assertEqual(len([k for k in by_id['ForeverHUD | Hunter | Pet missing']['triggers'] if isinstance(k,int)]),3)
         for d in breathing:
             self.assertTrue(d['id'].endswith(' missing'),d['id'])
-            self.assertEqual(d['blizzardAuraDisplay']['auraMain'],dict(type='pulse',duration=2.4))
+            self.assertEqual(d['blizzardAuraDisplay']['auraMain'],dict(type='pulse',duration=1.6))
             # 0.13.4: plus a gentle gold Pixel glow.
             glows=[s for s in d['subRegions'] if s['type']=='subglow']
             self.assertEqual(len(glows),1,d['id'])
-            self.assertEqual((glows[0]['glow'],glows[0]['glowType'],glows[0]['glowLines']),(True,'Pixel',6))
+            # 0.14.43: bolder, eight thick lines every two seconds.
+            self.assertEqual((glows[0]['glow'],glows[0]['glowType'],glows[0]['glowLines'],glows[0]['glowThickness'],glows[0]['glowFrequency']),(True,'Pixel',8,3,0.5))
             trigger=d['triggers'][1]['trigger']
             self.assertEqual(trigger['secretShowOn'],'showOnMissing',d['id'])
             self.assertFalse(trigger.get('secretGained'),d['id'])
@@ -918,7 +919,7 @@ class PackTests(unittest.TestCase):
             self.assertIn('BAG_UPDATE_DELAYED',gate['events'].split(),base)
             for d,known in ((soul,693),(health,6201)):
                 self.assertEqual((d['triggers']['disjunctive'],d['iconSource'],d['cooldown']),('all',2,False),d['id'])
-                self.assertEqual((d['animation']['main']['alphaType'],d['animation']['main']['duration']),('alphaPulse',2.4),d['id'])
+                self.assertEqual((d['animation']['main']['alphaType'],d['animation']['main']['duration']),('alphaPulse',1.6),d['id'])
                 e=self.eligibility[d['id']]
                 self.assertEqual((e['module'],e['requires'],e['seeds']),('stones','tray' if place.startswith('tray') else place,[known]),d['id'])
         core=(ROOT/'src/ForeverHUD/Core.lua').read_text(encoding='utf-8')
@@ -941,7 +942,7 @@ class PackTests(unittest.TestCase):
             self.assertIn(f'Gate("{place}","{cls}") and ForeverHUD.Gate("petMissing","{cls}")',d['triggers'][gate]['trigger']['custom'],id)
             self.assertEqual((self.eligibility[id]['module'],self.eligibility[id]['requires'],self.eligibility[id]['seeds']),
                 ('petMissing','tray' if place.startswith('tray') else place,[{'WARLOCK':688,'HUNTER':883}[cls]]),id)
-            self.assertEqual((d['animation']['main']['alphaType'],d['animation']['main']['duration']),('alphaPulse',2.4),id)
+            self.assertEqual((d['animation']['main']['alphaType'],d['animation']['main']['duration']),('alphaPulse',1.6),id)
             self.assertEqual((d['iconSource'],d['triggers'][2]['trigger']['spellName']),(2,{'WARLOCK':688,'HUNTER':883}[cls]),id)
 
     def test_weapon_enchant_reminders(self):
@@ -973,7 +974,7 @@ class PackTests(unittest.TestCase):
                         (2,'Cooldown Progress (Spell)',self.eligibility[id]['seeds'][0],'showAlways'),id)
                 else: self.assertEqual(d['iconSource'],0,id)
                 # 0.13.11: a real breath (100% -> 40% over 2.4 s), not the 0.5 s Pulse preset.
-                self.assertEqual((main['type'],main['alphaType'],main['alpha'],main['duration']),('custom','alphaPulse',0.4,2.4),id)
+                self.assertEqual((main['type'],main['alphaType'],main['alpha'],main['duration']),('custom','alphaPulse',0.4,1.6),id)
                 self.assertTrue(d['displayIcon'].startswith('Interface\\Icons\\'),id)
                 self.assertTrue([s for s in d['subRegions'] if s['type']=='subglow'],id)
         names=lambda cls:[id.split(' | ')[-1] for id in reminders(cls) if ' | Tray | Row | ' in id]
