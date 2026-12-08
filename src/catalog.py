@@ -239,6 +239,13 @@ def weapon_enchants(cls):
 # false, so mounting does not nag. Shown once the class's first pet spell is
 # learned (SpellNameData.lua: Summon Imp 688, Call Pet 883).
 # class: (learned spell, icon)
+# 0.14.42 (user: "missing buff reminder for druid", "maybe thorns if it's
+# solo"): upkeep reminders that load only outside a party or raid, through
+# ForeverAuras' native Group Type load option (Not in Group). In a group
+# Thorns belongs on the tank, so its absence on the Druid is not a fault.
+# Rank 1 seed; the ranks share a name (SpellNameData.lua, SecretAuraRanks.lua).
+SOLO_UPKEEP = {'DRUID':[([467],'Thorns')]}
+
 PET_REMINDER = {'WARLOCK':(688,'Spell_Shadow_SummonImp'), 'HUNTER':(883,'Ability_Hunter_BeastCall')}
 
 def candidates(cls):

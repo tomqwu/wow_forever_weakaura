@@ -333,6 +333,16 @@ class PackTests(unittest.TestCase):
             self.assertIn(f'ForeverHUD | {cls} | Upkeep reminder | {name} missing',by_id)
             self.assertIn(f'ForeverHUD | {cls} | Tray | Row | Upkeep reminder | {name} missing',by_id)
         self.assertFalse([d['id'] for d in self.regions if ' | Upkeep | ' in d['id']])
+        # 0.14.42: Thorns reminds the Druid only outside a group, through the
+        # native Group Type load option; Mark of the Wild reminds everywhere.
+        for name in ('ForeverHUD | Druid | Upkeep reminder | Thorns missing','ForeverHUD | Druid | Upkeep reminder | Thorns expiring',
+                'ForeverHUD | Druid | Tray | Row | Upkeep reminder | Thorns missing','ForeverHUD | Druid | Tray | Line | Upkeep reminder | Thorns missing',
+                'ForeverHUD | Druid | Tray | Column | Upkeep reminder | Thorns missing'):
+            load=by_id[name]['load']
+            self.assertEqual((load['use_ingroup'],load['ingroup']),(True,dict(single='solo',multi={})))
+            self.assertEqual(by_id[name]['triggers'][1]['trigger']['auraRankSpellIDs'],[467])
+        self.assertNotIn('use_ingroup',by_id['ForeverHUD | Druid | Upkeep reminder | Mark of the Wild missing']['load'])
+        self.assertEqual(len([d for d in self.regions if d['load'].get('use_ingroup')]),5)
         # An aspect has no duration, so it never gets an "expiring" reminder.
         self.assertNotIn('ForeverHUD | Hunter | Upkeep reminder | Aspect expiring',by_id)
         self.assertIn('ForeverHUD | Paladin | Upkeep reminder | Blessing expiring',by_id)

@@ -1,4 +1,12 @@
-# Validation for 0.14.41
+# Validation for 0.14.42
+
+## 0.14.42 (prerelease) — Druid Thorns reminder while solo
+
+- `SOLO_UPKEEP` in `src/catalog.py` adds Thorns (rank 1 seed 467) to the Druid's upkeep reminders: missing and last 15 seconds on the expanded HUD, missing in the folded tray. Each carries ForeverAuras' native Group Type load option (`use_ingroup`, `ingroup.single = "solo"`), so it loads only outside a party or raid, and the existing "Missing buff reminders" switch.
+- `tests/test_pack.py` asserts the five displays (expanded missing and expiring; tray Row, Line and Column), their load option and that Mark of the Wild has none. `python scripts/build.py`, `python scripts/check.py`, `lua tests/native-schema.lua` against the installed ForeverAuras and `git diff --check` pass.
+- Generated-import and schema evidence only. Not checked in the game client.
+
+# Earlier: validation for 0.14.41
 
 Sections below 0.4.0 describe releases made under the Eclipse name and keep the names those releases used.
 
