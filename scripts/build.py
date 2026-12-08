@@ -12,11 +12,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from catalog import (CLASSES, candidates, RANKS, PLANS, SCHOOLS, PREPARATION, EFFECTS, ALERTS, UPKEEP, weapon_enchants, PET_REMINDER,
+from catalog import (CLASSES, candidates, RANKS, PLANS, SCHOOLS, PREPARATION, EFFECTS, ALERTS, UPKEEP, SOLO_UPKEEP, weapon_enchants, PET_REMINDER,
     HEATING_UP, FINGERS_OF_FROST, MISSILE_BARRAGE, MAELSTROM_WEAPON,
     HEALTH_COLOR, PET_HEALTH_COLOR, UNKNOWN_RESOURCE_COLOR, RESOURCE_STYLES)
 
-VERSION = "0.14.41"
+VERSION = "0.14.42"
 TITLE = "ForeverHUD"
 MEDIA = "Interface\\AddOns\\ForeverHUD\\Media\\"
 EVENTS = "PLAYER_ENTERING_WORLD PLAYER_REGEN_DISABLED PLAYER_REGEN_ENABLED PLAYER_TARGET_CHANGED UPDATE_SHAPESHIFT_FORM FOREVERHUD_UPDATE FA_OPTIONS_CLOSED"
@@ -1004,7 +1004,11 @@ def generate():
             # Manager mode shows the player's tracked buffs at the same spot.
             p.eligibility[d['id']].update(effect=True)
 
-        def upkeep_reminders(seeds,name,expires=True,learned=None):
+        def solo_only(d):
+            # Native Group Type load option: Not in Group (0.14.42).
+            d['load'].update(use_ingroup=True,ingroup=dict(single='solo',multi={}))
+            return d
+        def upkeep_reminders(seeds,name,expires=True,learned=None,solo=False):
             # Native Show On: Aura(s) Missing / Remaining Time; nothing inferred.
             # A buff with no duration (an aspect) gets no "expiring" reminder.
             # learned: the spell that grants the buff, when its ID differs.
@@ -1020,6 +1024,7 @@ def generate():
                 # Reminders switch, "Missing buff reminders", for every upkeep
                 # reminder (expanded row and folded tray).
                 p.eligibility[d['id']]['requires']='upkeep'
+                if solo: solo_only(d)
                 if not expiring: breathe(d)
         for i,(seeds,name,missing) in enumerate(UPKEEP.get(cls,[])):
             if missing:
@@ -1029,6 +1034,7 @@ def generate():
                 # No reminder for this buff, so its active icon is the only cue.
                 upkeep=aura_trigger(seeds);upkeep['nativeFilters']={}
                 icon(p,prefix+' | Upkeep | '+name,maintenance,cls,'maintenance',upkeep,20,modern=True)
+        for seeds,name in SOLO_UPKEEP.get(cls,[]): upkeep_reminders(seeds,name,solo=True)
         if cls=='WARLOCK':
             # Demon Skin / Demon Armor / Fel Armor: shown only when none is up,
             # or in its last 15 seconds.
@@ -1241,6 +1247,8 @@ def generate():
             shards.setdefault('conditions',[]).append(dict(check=dict(trigger=1,variable='stacks',op='<',value=LOW_SHARDS),
                 changes=[dict(property=f'sub.{len(shards["subRegions"])}.glow',value=True)]))
         upkeeps=[(seeds,name,None) for seeds,name,missing in UPKEEP.get(cls,[]) if missing]
+        solo_names={name for seeds,name in SOLO_UPKEEP.get(cls,[])}
+        upkeeps+=[(seeds,name,None) for seeds,name in SOLO_UPKEEP.get(cls,[])]
         if cls=='WARLOCK': upkeeps+=[([687,706,28176],'Demon armor',None),(SOUL_LINK,'Soul Link',None),
             (SACRIFICE_BUFFS,'Demonic Sacrifice',[DEMONIC_SACRIFICE])]
         for seeds,name,learned in upkeeps:
@@ -1248,6 +1256,7 @@ def generate():
             d=breathe(icon(p,f'{row} | Upkeep reminder | {name} missing',row,cls,'tray',trigger,TRAY_ICON,modern=True))
             if learned: p.eligibility[d['id']]['seeds']=learned
             p.eligibility[d['id']]['requires']='upkeep'
+            if name in solo_names: solo_only(d)
         for module,hand,kind,name,known,art in weapon_enchants(cls):
             breathe_plain(tray_look(class_reminder(f'{row} | Weapon reminder | {name} missing',row,module,'tray',enchant_trigger(hand,kind),known,art,TRAY_ICON)))
         if cls in PET_REMINDER:

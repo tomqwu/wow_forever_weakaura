@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.42 — 2026-12-08 (prerelease)
+
+User: "missing buff reminder for druid", "thorns", "maybe thorns if it's solo".
+
+- **New: Druid Thorns reminder while solo.** Outside a party or raid, the Druid HUD now reminds you when Thorns is missing or in its last 15 seconds, beside the Mark of the Wild reminder (missing only in the folded tray). In a group it stays quiet, because Thorns usually belongs on the tank.
+- It uses ForeverAuras' native Group Type load option (Not in Group) and follows the existing **Missing buff reminders** switch in `/fhud`.
+- Re-import the Druid (or All-Classes) string to get it.
+- Not yet checked in game.
+
 ## 0.14.41 — 2026-12-07 (prerelease)
 
 User (BugSack capture): "AddOn 'ForeverHUD' tried to call the protected function 'RightManagedFrameContainer:ClearAllPoints()'" and "CooldownViewerItemData.lua:837: attempt to perform boolean test on local 'hasTotem' (a secret boolean value, while execution tainted by 'ForeverHUD')" (x36).
