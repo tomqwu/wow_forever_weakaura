@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.43 — 2026-12-08 (prerelease)
+
+User: "a bit more noticable alert for buffs like thorns?"
+
+- **Changed: missing reminders are bolder.** A missing buff (Thorns, Mark of the Wild, armor, Fortitude and the rest) now breathes every 1.6 seconds instead of 2.4, and its gold glow is brighter and thicker: eight lines circling every two seconds instead of six thin lines every five.
+- The same look applies to the other missing reminders (weapon enchant, pet, Soulstone and Healthstone, Well Fed, sleeping bag), on the HUD and in the folded tray. "Expiring" reminders are unchanged.
+- Re-import your class (or All-Classes) string to get it.
+- Not yet checked in game.
+
 ## 0.14.42 — 2026-12-08 (prerelease)
 
 User: "missing buff reminder for druid", "thorns", "maybe thorns if it's solo".

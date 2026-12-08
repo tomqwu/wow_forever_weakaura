@@ -16,7 +16,7 @@ from catalog import (CLASSES, candidates, RANKS, PLANS, SCHOOLS, PREPARATION, EF
     HEATING_UP, FINGERS_OF_FROST, MISSILE_BARRAGE, MAELSTROM_WEAPON,
     HEALTH_COLOR, PET_HEALTH_COLOR, UNKNOWN_RESOURCE_COLOR, RESOURCE_STYLES)
 
-VERSION = "0.14.42"
+VERSION = "0.14.43"
 TITLE = "ForeverHUD"
 MEDIA = "Interface\\AddOns\\ForeverHUD\\Media\\"
 EVENTS = "PLAYER_ENTERING_WORLD PLAYER_REGEN_DISABLED PLAYER_REGEN_ENABLED PLAYER_TARGET_CHANGED UPDATE_SHAPESHIFT_FORM FOREVERHUD_UPDATE FA_OPTIONS_CLOSED"
@@ -297,13 +297,16 @@ TRAY_ROW1_Y = 13 - RETRACTED_SEAL // 2 - 4 - TRAY_ICON // 2
 # flashing. ForeverAuras' native Pulse (Aura Main) fades the icon to 40% and
 # back in a loop; the Missing look plays it whenever the icon is shown.
 INSTALL_ICON = 'Interface\\Icons\\Trade_Engineering'   # same as E.INSTALL_CUE.icon in Core.lua
-BREATHE = dict(type='pulse', duration=2.4)
+BREATHE = dict(type='pulse', duration=1.6)
 # 0.13.4 ("a bit more visible"): a gentle gold Pixel glow joins the breath,
 # six thin lines circling the icon once every five seconds. ForeverAuras draws
 # Glow elements on the Missing look too (SecretAuraGlow.lua).
+# 0.14.43 (user: "a bit more noticable alert for buffs like thorns?"): the
+# breath quickens from 2.4 s to 1.6 s, and the glow goes from six thin lines
+# every five seconds to eight thick, brighter lines every two, set 2 px out.
 MISSING_GLOW = dict(type='subglow', glow=True, glowType='Pixel', useGlowColor=True,
-    glowColor=[1, 0.82, 0.3, 0.9], glowLines=6, glowFrequency=0.2, glowLength=8,
-    glowThickness=2, glowScale=1, glowBorder=False, glowXOffset=1, glowYOffset=1, glowDuration=1)
+    glowColor=[1, 0.78, 0.15, 1], glowLines=8, glowFrequency=0.5, glowLength=10,
+    glowThickness=3, glowScale=1, glowBorder=False, glowXOffset=2, glowYOffset=2, glowDuration=1)
 # 0.14.2: the low-health flash on the Health bar (see generate()). Off until
 # the condition turns it on; fast, thick red lines so it reads as an alarm.
 LOW_HEALTH = 30

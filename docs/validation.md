@@ -1,4 +1,12 @@
-# Validation for 0.14.42
+# Validation for 0.14.43
+
+## 0.14.43 (prerelease) — bolder missing reminders
+
+- `BREATHE` duration 2.4 s to 1.6 s and `MISSING_GLOW` to eight lines, thickness 3, frequency 0.5, colour `[1, 0.78, 0.15, 1]`, offset 2 (`scripts/build.py`). Both `breathe` (native aura buttons) and `breathe_plain` (ordinary icons) use them, so every missing reminder changes together.
+- `tests/test_pack.py` asserts the new duration and glow on every breathing display. Build, package checks, the native schema test and `git diff --check` pass.
+- Generated-import evidence only. The look was not seen in the game client; the values are an estimate of "a bit more noticeable".
+
+# Earlier: validation for 0.14.42
 
 ## 0.14.42 (prerelease) — Druid Thorns reminder while solo
 
